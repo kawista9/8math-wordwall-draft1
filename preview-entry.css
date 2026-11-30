@@ -1,0 +1,14 @@
+.preview-entry{color:#271d2b;background:#fff7f6;border:1px solid #bc8aa3;border-radius:20px;width:min(510px,calc(100% - 28px));max-height:90dvh;padding:clamp(18px,4vw,30px)}
+.preview-entry::backdrop{background:#26142ab8}
+.preview-entry h2{color:#4c214e;margin:.15rem 0 .5rem;font-size:clamp(1.65rem,5vw,2.1rem);line-height:1.14}
+.preview-entry p{margin:.55rem 0}
+.preview-entry .preview-label{color:#713957;font-weight:750;letter-spacing:.08em;font-size:.78rem}
+.preview-entry button,.preview-entry .preview-login,.preview-reopen{font:700 1rem/1.25 system-ui;cursor:pointer;border:1px solid #69375f;border-radius:9px;background:#69375f;color:white;padding:.65rem .85rem;text-decoration:none}
+.preview-entry .preview-login{background:#f3e2ec;color:#4c214e}
+.preview-entry .preview-dismiss{float:right;background:transparent;color:#4c214e;padding:.3rem .55rem}
+.preview-choices,.preview-links{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.8rem}
+.preview-entry .preview-links button{background:transparent;color:#69375f;padding:.4rem .6rem}
+.preview-entry label{display:block;margin:.8rem 0}
+.preview-entry input,.preview-entry textarea{display:block;width:100%;font:inherit;background:white;color:#271d2b;border:1px solid #bc8aa3;border-radius:7px;padding:.45rem}
+.preview-entry [hidden]{display:none!important}
+.preview-reopen{position:fixed;z-index:38;bottom:12px;right:12px}
