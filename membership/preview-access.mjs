@@ -1,3 +1,4 @@
+import {questions} from '../survey-questions.js';
 import { controls, dialogs } from './preview-markup.mjs';
 import { sameOrigin } from './access.mjs';
 
@@ -103,9 +104,33 @@ export async function previewAsset(path,request,env,now=Date.now()) {
 
 export async function previewRecords(db) {
  await setup(db);
- const [previews,help]=await Promise.all([
-  db.prepare('SELECT email,started_at,feedback FROM wall_previews ORDER BY started_at DESC LIMIT 200').all(),
-  db.prepare('SELECT email,message,submitted_at FROM wall_preview_help ORDER BY submitted_at DESC LIMIT 100').all()
+ const [previews,help,survey]=await Promise.all([
+  db.prepare('SELECT email,started_at FROM wall_previews ORDER BY started_at DESC LIMIT 200').all(),
+  db.prepare('SELECT email,message,submitted_at FROM wall_preview_help ORDER BY submitted_at DESC LIMIT 100').all(),
+  surveySummary(db)
  ]);
- return {previews:previews.results,help:help.results};
+ return {previews:previews.results,help:help.results,survey};
+}
+
+async function surveySummary(db) {
+ const counts=await db.prepare('SELECT COUNT(*) AS started, COUNT(feedback) AS submitted FROM wall_previews').first();
+ const {results}=await db.prepare(`
+  WITH selections AS (
+   SELECT preview.browser, json_extract(answer.value,'$[0]') AS question,
+    json_extract(answer.value,'$[1]') AS choice
+   FROM wall_previews AS preview
+   JOIN json_each(CASE WHEN json_valid(preview.feedback) THEN preview.feedback ELSE '[]' END) AS answer
+   WHERE answer.type='array'
+  )
+  SELECT question, CASE WHEN question IN ('other0','other1','other2') THEN 'Other' ELSE choice END AS label,
+   COUNT(DISTINCT browser) AS picks
+  FROM selections WHERE typeof(choice)='text' AND trim(choice)<>''
+  GROUP BY question,label
+ `).all();
+ const picks=new Map(results.map(({question,label,picks})=>[JSON.stringify([question,label]),picks]));
+ return {...counts,questions:questions.map(([title,options],index)=>({
+  title,
+  options:[...options.map(label=>({label,count:picks.get(JSON.stringify(['q'+index,label]))||0})),
+   {label:'Other',count:picks.get(JSON.stringify(['other'+index,'Other']))||0}]
+ }))};
 }

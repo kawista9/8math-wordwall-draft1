@@ -43,5 +43,5 @@ export const dialogs = `  <dialog class="preview-dialog preview-welcome" id="pre
     <p id="previewSurveyStatus" role="status"></p>
     <p><a href="/account?mode=login">Log in</a> · <a href="/account#preview-help">Request help</a></p>
   </dialog>
-  <script src="tour.js?v=welcome"></script>
+  <script type="module" src="tour.js?v=survey2"></script>
 `;

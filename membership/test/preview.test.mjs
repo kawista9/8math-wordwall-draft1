@@ -36,10 +36,16 @@ test('preview enrolls one email and browser, gates assets, expires and records o
  assert.equal(await allowed.text(),'/app.js');
  assert.match(allowed.headers.get('Cache-Control'),/no-store/);
  assert.equal((await asset(first,time+3600000)).status,403);
- assert.equal((await post('feedback',first,JSON.stringify({answers:[['q0','Price']]}))).status,200);
+ assert.equal((await post('feedback',first,JSON.stringify({answers:[['q0','The price is outside my budget'],['q0','The price is outside my budget'],['q0','Unsupported option'],['other0','Private words']]}))).status,200);
  assert.equal((await asset(first,time)).status,403);
  assert.equal((await post('help',first,new URLSearchParams({email:'teacher@example.com',message:'Please help.'}))).status,200);
  const records=await previewRecords(env.DB);
  assert.equal(records.previews[0].email,'teacher@example.com');
  assert.equal(records.help[0].message,'Please help.');
+ assert.equal(records.survey.started,1);
+ assert.equal(records.survey.submitted,1);
+ assert.equal(records.survey.questions[0].options[0].count,1);
+ assert.equal(records.survey.questions[0].options.at(-1).count,1);
+ assert.equal(records.previews[0].feedback,undefined);
+ assert.doesNotMatch(JSON.stringify(records),/Private words|Unsupported option/);
 });

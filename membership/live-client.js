@@ -80,19 +80,48 @@
   renderTable();
   el('traffic-report').hidden=false;
  }
+ function renderPreviewSurvey({started,submitted,questions}){
+  const box=el('preview-survey-results');
+  const percent=(count,total)=>total?Math.round(100*count/total):0;
+  function bar(value){
+   const track=trafficElement('div','');
+   track.className='survey-bar';
+   track.setAttribute('aria-hidden','true');
+   const fill=track.appendChild(trafficElement('span',''));
+   fill.style.width=value+'%';
+   return track;
+  }
+  const rate=percent(submitted,started);
+  box.replaceChildren(trafficElement('p',submitted+' surveys submitted out of '+started+' previews started ('+rate+'%).'),bar(rate));
+  if(!submitted){box.append(trafficElement('p','Charts will appear after the first survey submission.'));return;}
+  box.append(trafficElement('p','Each bar shows the share of survey respondents who selected that answer. People can select more than one answer.'));
+  const grid=trafficElement('div','');
+  grid.className='survey-grid';
+  for(const {title,options} of questions){
+   const card=trafficElement('section','');
+   card.className='survey-chart';
+   card.append(trafficElement('h3',title));
+   for(const {label,count} of [...options].sort((a,b)=>b.count-a.count)){
+    const share=percent(count,submitted);
+    const row=trafficElement('div','');
+    row.className='survey-label';
+    const value=trafficElement('span',count+' · '+share+'%');
+    value.className='survey-value';
+    row.append(trafficElement('span',label),value);
+    card.append(row,bar(share));
+   }
+   grid.append(card);
+  }
+  box.append(grid);
+ }
  async function loadPreviewRecords(){
-  const {previews,help}=await api('/api/dashboard/previews');
+  const {previews,help,survey}=await api('/api/dashboard/previews');
   const list=el('preview-email-list'), messages=el('preview-help-list');
   list.replaceChildren();
   messages.replaceChildren();
   const date=time=>new Date(time).toLocaleString();
-  for(const entry of previews){
-   item(list,entry.email+' · '+date(entry.started_at));
-   if(entry.feedback){
-    const answers=JSON.parse(entry.feedback).map(([,value])=>value).filter(Boolean);
-    if(answers.length)item(list,'Exit survey: '+answers.join(' · '));
-   }
-  }
+  for(const entry of previews)item(list,entry.email+' · '+date(entry.started_at));
+  renderPreviewSurvey(survey);
   for(const entry of help)item(messages,entry.email+' · '+date(entry.submitted_at)+' · '+entry.message);
   if(!previews.length)item(list,'No preview signups yet.');
   if(!help.length)item(messages,'No help messages yet.');
@@ -183,7 +212,7 @@
   apiUpload=async(kind,body,file)=>{const token=await clerk.session.getToken(),form=new FormData();form.append('kind',kind);form.append('body',body);if(file)form.append('image',file);const r=await fetch('/api/live/question',{method:'POST',headers:{Authorization:'Bearer '+token},body:form});const data=await r.json();if(!r.ok)throw Error(data.error||'Please try again.');return data;};
   await api('/api/status');
   await liveStatus();
-  if(dashboard){if(!owner){location.replace('/account');return;}clerk.mountUserButton(el('dashboard-user'));await dashboardStatus();loadPreviewRecords().catch(()=>{el('preview-email-list').textContent='Preview records could not be loaded.';});loadTraffic().catch(()=>{el('traffic-status').textContent='Visitor traffic is temporarily unavailable.';});}
+  if(dashboard){if(!owner){location.replace('/account');return;}clerk.mountUserButton(el('dashboard-user'));await dashboardStatus();loadPreviewRecords().catch(()=>{el('preview-email-list').textContent='Preview records could not be loaded.';el('preview-survey-results').textContent='Survey insights could not be loaded.';});loadTraffic().catch(()=>{el('traffic-status').textContent='Visitor traffic is temporarily unavailable.';});}
   if(owner){
    el('preview-live').onclick=()=>{window.dispatchEvent(new Event('wordwall:preview-live'));show('Preview shown for 30 seconds in this browser only. Learners will not see a live indicator unless YouTube confirms a live broadcast.');};
    el('complimentary-ongoing').onchange=()=>{el('complimentary-until').disabled=el('complimentary-ongoing').checked;el('complimentary-until').required=!el('complimentary-ongoing').checked;};
