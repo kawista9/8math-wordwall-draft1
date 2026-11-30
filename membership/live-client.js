@@ -80,6 +80,23 @@
   renderTable();
   el('traffic-report').hidden=false;
  }
+ async function loadPreviewRecords(){
+  const {previews,help}=await api('/api/dashboard/previews');
+  const list=el('preview-email-list'), messages=el('preview-help-list');
+  list.replaceChildren();
+  messages.replaceChildren();
+  const date=time=>new Date(time).toLocaleString();
+  for(const entry of previews){
+   item(list,entry.email+' · '+date(entry.started_at));
+   if(entry.feedback){
+    const answers=JSON.parse(entry.feedback).map(([,value])=>value).filter(Boolean);
+    if(answers.length)item(list,'Exit survey: '+answers.join(' · '));
+   }
+  }
+  for(const entry of help)item(messages,entry.email+' · '+date(entry.submitted_at)+' · '+entry.message);
+  if(!previews.length)item(list,'No preview signups yet.');
+  if(!help.length)item(messages,'No help messages yet.');
+ }
  async function dashboardStatus(){if(!dashboard)return;const d=await api('/api/dashboard');const now=Math.floor(Date.now()/1000);el('metric-members').textContent=d.counts.members;el('metric-learners').textContent=d.counts.learners;const box=el('dashboard-records');box.replaceChildren();const wrap=document.createElement('div');wrap.className='table-wrap';const table=document.createElement('table');const head=document.createElement('tr');for(const label of ['Account','Plan','Status','Access until']){const th=document.createElement('th');th.textContent=label;head.append(th);}table.append(head);for(const r of d.subscriptions){const row=document.createElement('tr');for(const value of [r.user_id,r.plan,r.status,r.access_until?new Date(r.access_until*1000).toLocaleDateString():'—']){const td=document.createElement('td');td.textContent=value;row.append(td);}table.append(row);}if(d.subscriptions.length){wrap.append(table);box.append(wrap);}else item(box,'No membership records yet. New subscriptions will appear here.');for(const r of d.learners)item(box,(r.display_name||r.learner_id)+' · Teacher: '+r.teacher_id);if(!d.learners.length)item(box,'No class enrollments yet.');}
  async function script(src,key){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.crossOrigin='anonymous';if(key)s.dataset.clerkPublishableKey=key;s.onload=resolve;s.onerror=reject;document.head.append(s);});}
  function player(video){
@@ -166,7 +183,7 @@
   apiUpload=async(kind,body,file)=>{const token=await clerk.session.getToken(),form=new FormData();form.append('kind',kind);form.append('body',body);if(file)form.append('image',file);const r=await fetch('/api/live/question',{method:'POST',headers:{Authorization:'Bearer '+token},body:form});const data=await r.json();if(!r.ok)throw Error(data.error||'Please try again.');return data;};
   await api('/api/status');
   await liveStatus();
-  if(dashboard){if(!owner){location.replace('/account');return;}clerk.mountUserButton(el('dashboard-user'));await dashboardStatus();loadTraffic().catch(()=>{el('traffic-status').textContent='Visitor traffic is temporarily unavailable.';});}
+  if(dashboard){if(!owner){location.replace('/account');return;}clerk.mountUserButton(el('dashboard-user'));await dashboardStatus();loadPreviewRecords().catch(()=>{el('preview-email-list').textContent='Preview records could not be loaded.';});loadTraffic().catch(()=>{el('traffic-status').textContent='Visitor traffic is temporarily unavailable.';});}
   if(owner){
    el('preview-live').onclick=()=>{window.dispatchEvent(new Event('wordwall:preview-live'));show('Preview shown for 30 seconds in this browser only. Learners will not see a live indicator unless YouTube confirms a live broadcast.');};
    el('complimentary-ongoing').onchange=()=>{el('complimentary-until').disabled=el('complimentary-ongoing').checked;el('complimentary-until').required=!el('complimentary-ongoing').checked;};

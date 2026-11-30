@@ -1,3 +1,5 @@
+import {addPreviewCookie,previewAPI,previewAsset,previewRecords} from './preview-access.mjs';
+import {entryHead,entryDialog} from './preview-entry.mjs';
 import { verifyToken } from '@clerk/backend';
 import Stripe from 'stripe';
 import { hasAccess, sessionToken, sameOrigin, escapeHTML as esc } from './access.mjs';
@@ -79,9 +81,14 @@ export default {
    if (['/privacy','/privacy/','/privacy-policy'].includes(path) && ['GET','HEAD'].includes(req.method)) return new Response(req.method==='HEAD'?null:privacyPage(),{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}});
    if (['/membership-client.js','/roster-csv.mjs','/live-client.js','/live-badge.js','/live-indicator.gif','/brand-logo.svg','/brand.css','/memory-matrix.js','/memory-matrix.css','/pidoku.js','/pidoku.css','/match-lab.js','/match-lab.css','/game-celebration.js','/real-number-challenge.js','/real-number-challenge.css','/order-real-numbers-8-2d.png'].includes(path) && req.method==='GET') return env.ASSETS.fetch(req);
    if (path==='/api/config' && req.method==='GET') return json({publishableKey:env.CLERK_PUBLISHABLE_KEY || '',stripePublishableKey:env.STRIPE_PUBLISHABLE_KEY || '',configured:configured(env)});
+   if (['/preview-entry.css','/preview-entry.js'].includes(path) && req.method==='GET')return env.ASSETS.fetch(req);
+   if (env.DB && path.startsWith('/api/preview/'))return await previewAPI(path,req,env);
+   if (env.DB && (path==='/preview'||path.startsWith('/preview/')))return await previewAsset(path,req,env);
    if (path==='/account' && req.method==='GET') {
     countPageView(req,env,ctx);
-    return new Response(page(env),{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer'}});
+    const accountHeaders=new Headers({'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer'});
+    addPreviewCookie(req,accountHeaders);
+    return new Response(page(env).replace('</head>',entryHead+'</head>').replace('</body>',entryDialog+'</body>'),{headers:accountHeaders});
    }
    if(path==='/live' && req.method==='GET')return new Response(livePage(),{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer'}});
    if(path==='/api/live/public' && req.method==='GET')return json(await youtubePublicData(env));
@@ -125,6 +132,10 @@ export default {
    if(path.startsWith('/api/')) {
     if(req.method!=='POST') return json({error:'Method not allowed'},405);
     if(!sameOrigin(req,env.SITE_URL)) return json({error:'Invalid request origin'},403);
+    if(path==='/api/dashboard/previews'){
+     if(!env.OWNER_USER_ID || user!==env.OWNER_USER_ID)return json({error:'Owner access required.'},403);
+     return json(await previewRecords(env.DB));
+    }
     if(path==='/api/dashboard/traffic'){
      if(!env.OWNER_USER_ID || user!==env.OWNER_USER_ID)return json({error:'Owner access required.'},403);
      return json(await visitorTraffic(env.DB));
