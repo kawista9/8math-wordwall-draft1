@@ -5,6 +5,7 @@ import {complimentaryAccess,complimentaryTeacherAccess,complimentaryAPI} from '.
 import {page} from './page.mjs';
 import {privacyPage} from './privacy-page.mjs';
 import {termsPage} from './terms-page.mjs';
+import {countPageView,visitorTraffic} from './visitor-traffic.mjs';
 import {dashboardPage} from './dashboard-page.mjs';
 import {livePage} from './live-page.mjs';
 import {liveAPI,reconcileBooking} from './live.mjs';
@@ -66,7 +67,7 @@ export default {
  async scheduled(event,env,ctx) {
   ctx.waitUntil(refreshYoutube(env).catch(error=>console.error('Scheduled YouTube check failed',error.name)));
  },
- async fetch(req,env) {
+ async fetch(req,env,ctx) {
   const url=new URL(req.url), path=url.pathname;
   try {
    if (['/assets/guides/teacher-guide.pdf','/assets/guides/learner-guide.pdf'].includes(path) && ['GET','HEAD'].includes(req.method)) {
@@ -78,7 +79,10 @@ export default {
    if (['/privacy','/privacy/','/privacy-policy'].includes(path) && ['GET','HEAD'].includes(req.method)) return new Response(req.method==='HEAD'?null:privacyPage(),{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}});
    if (['/membership-client.js','/roster-csv.mjs','/live-client.js','/live-badge.js','/live-indicator.gif','/brand-logo.svg','/brand.css','/memory-matrix.js','/memory-matrix.css','/pidoku.js','/pidoku.css','/match-lab.js','/match-lab.css','/game-celebration.js','/real-number-challenge.js','/real-number-challenge.css','/order-real-numbers-8-2d.png'].includes(path) && req.method==='GET') return env.ASSETS.fetch(req);
    if (path==='/api/config' && req.method==='GET') return json({publishableKey:env.CLERK_PUBLISHABLE_KEY || '',stripePublishableKey:env.STRIPE_PUBLISHABLE_KEY || '',configured:configured(env)});
-   if (path==='/account' && req.method==='GET') return new Response(page(env),{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer'}});
+   if (path==='/account' && req.method==='GET') {
+    countPageView(req,env,ctx);
+    return new Response(page(env),{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer'}});
+   }
    if(path==='/live' && req.method==='GET')return new Response(livePage(),{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer'}});
    if(path==='/api/live/public' && req.method==='GET')return json(await youtubePublicData(env));
    if (!configured(env)) return json({error:'Membership setup is still in progress. Please check back soon.'},503);
@@ -121,6 +125,10 @@ export default {
    if(path.startsWith('/api/')) {
     if(req.method!=='POST') return json({error:'Method not allowed'},405);
     if(!sameOrigin(req,env.SITE_URL)) return json({error:'Invalid request origin'},403);
+    if(path==='/api/dashboard/traffic'){
+     if(!env.OWNER_USER_ID || user!==env.OWNER_USER_ID)return json({error:'Owner access required.'},403);
+     return json(await visitorTraffic(env.DB));
+    }
     if(path==='/api/dashboard'){
      if(!env.OWNER_USER_ID || user!==env.OWNER_USER_ID)return json({error:'Owner access required.'},403);
      const [subscriptions,learners,grants]=await Promise.all([env.DB.prepare('SELECT user_id,status,access_until,plan,canceling FROM subscriptions ORDER BY access_until DESC LIMIT 500').all(),env.DB.prepare('SELECT teacher_id,learner_id,display_name,joined_at FROM learners ORDER BY joined_at DESC LIMIT 500').all(),env.DB.prepare('SELECT user_id,label,expires_at,revoked FROM complimentary_access ORDER BY created_at DESC LIMIT 500').all()]);
@@ -224,6 +232,7 @@ export default {
    response.headers.set('Vary','Cookie, Authorization');
    response.headers.set('X-Content-Type-Options','nosniff');
    if(response.headers.get('Content-Type')?.includes('text/html')) {
+    if(req.method==='GET' && response.ok && user!==env.OWNER_USER_ID)countPageView(req,env,ctx);
     return new HTMLRewriter().on('head',{element(el){el.append('<script src="/membership-client.js" defer></script><script src="/live-badge.js?v=20261014-center-pulse" defer></script>',{html:true});}}).on('body',{element(el){el.append('<footer style="padding:24px;text-align:center"><a href="/privacy" style="color:inherit">Privacy Policy</a> · <a href="/terms" style="color:inherit">Terms of Service</a></footer>',{html:true});}}).on('.header-actions',{element(el){el.prepend('<a href="/live" style="color:inherit;margin-right:12px">Live &amp; past tutorials</a><a href="/account" style="color:inherit;margin-right:12px">My account</a>',{html:true});}}).transform(response);
    }
    return response;

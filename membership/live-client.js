@@ -3,6 +3,85 @@
  let currentVideo='',api,apiUpload,owner=false,checkout=null,payBooking,selectedReplay=null,lastPublic=null,replaySignature='',liveExpiry=null;
  const questionImageUrls=new Map();
  const dashboard=location.pathname==='/dashboard';
+ function trafficElement(tag, label) {
+  const element=document.createElement(tag);
+  element.textContent=label;
+  return element;
+ }
+ async function loadTraffic(){
+  const {days,rows}=await api('/api/dashboard/traffic');
+  const status=el('traffic-status');
+  if(!rows.length){
+   status.textContent='No U.S. page views have been recorded yet.';
+   return;
+  }
+  status.textContent='';
+  const stateSelect=el('traffic-state');
+  const totals=new Map(), stateDays=new Map(), cityDays=new Map(), cities=new Map();
+  for(const {day,state,city,views} of rows){
+   totals.set(state,(totals.get(state)||0)+views);
+   const stateDay=day+'|'+state;
+   stateDays.set(stateDay,(stateDays.get(stateDay)||0)+views);
+   if(!cities.has(state))cities.set(state,new Set());
+   cities.get(state).add(city);
+   cityDays.set(stateDay+'|'+city,views);
+  }
+  const states=[...totals.keys()].sort();
+  for(const state of states)stateSelect.add(new Option(state,state));
+  const grid=[
+   'AK -- -- -- -- -- -- -- -- -- ME',
+   '-- -- -- -- -- -- -- -- VT NH MA',
+   'WA ID MT ND MN IL MI NY RI CT --',
+   'OR NV WY SD WI IN OH PA NJ -- --',
+   'CA UT CO NE IA KY WV VA MD DE --',
+   '-- AZ NM KS MO TN NC SC DC -- --',
+   '-- -- -- OK AR MS AL GA -- -- --',
+   'HI -- -- TX LA -- -- FL -- -- --'
+  ];
+  const map=el('traffic-map');
+  const max=Math.max(...totals.values());
+  grid.forEach((line,y)=>line.split(' ').forEach((state,x)=>{
+   if(state==='--')return;
+   const views=totals.get(state)||0;
+   const tile=trafficElement('button',state);
+   tile.type='button';
+   tile.style.gridArea=(y+1)+' / '+(x+1);
+   tile.style.background=views?'rgba(255,215,108,'+(.25+.75*Math.sqrt(views/max))+')':'#29364a';
+   tile.style.color=views?'#101827':'#fff';
+   tile.title=state+': '+views+' page views';
+   tile.setAttribute('aria-label',tile.title);
+   tile.disabled=!views;
+   tile.onclick=()=>{stateSelect.value=state;renderTable();};
+   map.append(tile);
+  }));
+  function renderTable(){
+   const state=stateSelect.value;
+   const columns=state?[...cities.get(state)].sort((a,b)=>a.localeCompare(b)):states;
+   const table=document.createElement('table');
+   table.createCaption().textContent=state?'Daily page views by city in '+state:'Daily page views by state';
+   const header=table.createTHead().insertRow();
+   for(const label of ['Date',...columns.map(city=>city||'Unknown city')]){
+    const th=trafficElement('th',label);
+    th.scope='col';
+    header.append(th);
+   }
+   const body=table.createTBody();
+   for(const day of days){
+    const row=body.insertRow();
+    const date=trafficElement('th',day);
+    date.scope='row';
+    row.append(date);
+    for(const column of columns){
+     const count=state?cityDays.get(day+'|'+state+'|'+column):stateDays.get(day+'|'+column);
+     row.append(trafficElement('td',String(count||0)));
+    }
+   }
+   el('traffic-table').replaceChildren(table);
+  }
+  stateSelect.onchange=renderTable;
+  renderTable();
+  el('traffic-report').hidden=false;
+ }
  async function dashboardStatus(){if(!dashboard)return;const d=await api('/api/dashboard');const now=Math.floor(Date.now()/1000);el('metric-members').textContent=d.counts.members;el('metric-learners').textContent=d.counts.learners;const box=el('dashboard-records');box.replaceChildren();const wrap=document.createElement('div');wrap.className='table-wrap';const table=document.createElement('table');const head=document.createElement('tr');for(const label of ['Account','Plan','Status','Access until']){const th=document.createElement('th');th.textContent=label;head.append(th);}table.append(head);for(const r of d.subscriptions){const row=document.createElement('tr');for(const value of [r.user_id,r.plan,r.status,r.access_until?new Date(r.access_until*1000).toLocaleDateString():'—']){const td=document.createElement('td');td.textContent=value;row.append(td);}table.append(row);}if(d.subscriptions.length){wrap.append(table);box.append(wrap);}else item(box,'No membership records yet. New subscriptions will appear here.');for(const r of d.learners)item(box,(r.display_name||r.learner_id)+' · Teacher: '+r.teacher_id);if(!d.learners.length)item(box,'No class enrollments yet.');}
  async function script(src,key){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.crossOrigin='anonymous';if(key)s.dataset.clerkPublishableKey=key;s.onload=resolve;s.onerror=reject;document.head.append(s);});}
  function player(video){
@@ -89,7 +168,7 @@
   apiUpload=async(kind,body,file)=>{const token=await clerk.session.getToken(),form=new FormData();form.append('kind',kind);form.append('body',body);if(file)form.append('image',file);const r=await fetch('/api/live/question',{method:'POST',headers:{Authorization:'Bearer '+token},body:form});const data=await r.json();if(!r.ok)throw Error(data.error||'Please try again.');return data;};
   await api('/api/status');
   await liveStatus();
-  if(dashboard){if(!owner){location.replace('/account');return;}clerk.mountUserButton(el('dashboard-user'));await dashboardStatus();}
+  if(dashboard){if(!owner){location.replace('/account');return;}clerk.mountUserButton(el('dashboard-user'));await dashboardStatus();loadTraffic().catch(()=>{el('traffic-status').textContent='Visitor traffic is temporarily unavailable.';});}
   if(owner){
    el('preview-live').onclick=()=>{window.dispatchEvent(new Event('wordwall:preview-live'));show('Preview shown for 30 seconds in this browser only. Learners will not see a live indicator unless YouTube confirms a live broadcast.');};
    el('complimentary-ongoing').onchange=()=>{el('complimentary-until').disabled=el('complimentary-ongoing').checked;el('complimentary-until').required=!el('complimentary-ongoing').checked;};

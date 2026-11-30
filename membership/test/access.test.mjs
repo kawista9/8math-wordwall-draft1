@@ -97,6 +97,35 @@ test('dashboard and directory are restricted to the configured owner',async()=>{
  const data=await records.json();assert.equal(data.subscriptions[0].user_id,'user_1');assert.deepEqual(data.learners,[]);
 });
 
+test('visitor traffic counts page views and keeps the report owner-only',async()=>{
+ const e=env();
+ e.DB=database();
+ e.OWNER_USER_ID='user_owner';
+ const now=Math.floor(Date.now()/1000);
+ e.DB.raw.prepare("INSERT INTO subscriptions(subscription_id,user_id,status,access_until,plan) VALUES('sub_teacher','user_teacher','active',?,'teacher')").run(now+3600);
+ const pending=[];
+ const visit=async (country,dest)=>{
+  const req=request('/account',null,{headers:{'Sec-Fetch-Dest':dest}});
+  req.cf={country,regionCode:'TX',city:'Houston'};
+  assert.equal((await worker.fetch(req,e,{waitUntil:promise=>pending.push(promise)})).status,200);
+ };
+ await visit('US','document');
+ await visit('US','document');
+ await visit('US','image');
+ await visit('CA','document');
+ await Promise.all(pending);
+ const report=jwt=>worker.fetch(request('/api/dashboard/traffic',jwt,{method:'POST',headers:{Origin:origin}}),e);
+ assert.equal((await report(null)).status,401);
+ assert.equal((await report(token({sub:'user_teacher'}))).status,403);
+ assert.equal((await report(token())).status,403);
+ const response=await report(token({sub:'user_owner'}));
+ assert.equal(response.status,200);
+ assert.equal(response.headers.get('cache-control'),'no-store');
+ const {days,rows}=await response.json();
+ assert.equal(days.length,30);
+ assert.deepEqual(rows,[{day:days[0],state:'TX',city:'Houston',views:2}]);
+});
+
 test('complimentary teachers manage classrooms and enrolled access stops on revoke or expiry',async()=>{
  const e=env();e.DB=database();e.OWNER_USER_ID='user_owner';
  const post=(path,body={},sub='user_owner')=>worker.fetch(request(path,token({sub}),{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)}),e);
