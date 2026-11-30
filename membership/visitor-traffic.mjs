@@ -1,3 +1,5 @@
+export const TRAFFIC_DAYS = 14;
+
 const centralDay = new Intl.DateTimeFormat('en-CA', {
  timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit'
 });
@@ -32,7 +34,7 @@ export function countPageView(request, env, ctx, now = new Date()) {
 export async function visitorTraffic(db, now = new Date()) {
  const end = centralDay.format(now);
  const lastDay = Date.parse(end + 'T00:00:00Z');
- const days = Array.from({length: 30}, (_, i) =>
+ const days = Array.from({length: TRAFFIC_DAYS}, (_, i) =>
   new Date(lastDay - i * 86400000).toISOString().slice(0, 10));
  const {results} = await withTrafficTable(db, () => db.prepare(`
   SELECT day, state, city, views FROM visitor_traffic

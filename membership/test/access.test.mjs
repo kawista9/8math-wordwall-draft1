@@ -89,7 +89,8 @@ test('dashboard and directory are restricted to the configured owner',async()=>{
  e.DB.raw.prepare("INSERT INTO subscriptions(subscription_id,user_id,status,access_until,plan) VALUES('sub_1','user_1','active',?,'individual')").run(now+3600);
  assert.equal((await worker.fetch(request('/dashboard',token()),e)).status,403);
  const page=await worker.fetch(request('/dashboard',token({sub:'user_owner'})),e);
- assert.equal(page.status,200);assert.equal(page.headers.get('cache-control'),'private, no-store');assert.match(await page.text(),/Owner Dashboard/);
+ assert.equal(page.status,200);assert.equal(page.headers.get('cache-control'),'private, no-store');const html=await page.text();assert.match(html,/Owner Dashboard/);
+ assert.equal([...html.matchAll(/<path data-state=/g)].length,51);
  const post=(sub,originHeader=origin)=>worker.fetch(request('/api/dashboard',token({sub}),{method:'POST',headers:{Origin:originHeader}}),e);
  assert.equal((await post('user_1')).status,403);
  assert.equal((await post('user_owner','https://attacker.example')).status,403);
@@ -114,6 +115,8 @@ test('visitor traffic counts page views and keeps the report owner-only',async()
  await visit('US','image');
  await visit('CA','document');
  await Promise.all(pending);
+ const previousDay=new Date(Date.now()-14*86400000).toLocaleDateString('en-CA',{timeZone:'America/Chicago'});
+ e.DB.raw.prepare('INSERT INTO visitor_traffic VALUES (?, ?, ?, ?)').run(previousDay,'LA','New Orleans',7);
  const report=jwt=>worker.fetch(request('/api/dashboard/traffic',jwt,{method:'POST',headers:{Origin:origin}}),e);
  assert.equal((await report(null)).status,401);
  assert.equal((await report(token({sub:'user_teacher'}))).status,403);
@@ -122,7 +125,7 @@ test('visitor traffic counts page views and keeps the report owner-only',async()
  assert.equal(response.status,200);
  assert.equal(response.headers.get('cache-control'),'no-store');
  const {days,rows}=await response.json();
- assert.equal(days.length,30);
+ assert.equal(days.length,14);
  assert.deepEqual(rows,[{day:days[0],state:'TX',city:'Houston',views:2}]);
 });
 

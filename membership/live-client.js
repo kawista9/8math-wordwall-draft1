@@ -11,11 +11,7 @@
  async function loadTraffic(){
   const {days,rows}=await api('/api/dashboard/traffic');
   const status=el('traffic-status');
-  if(!rows.length){
-   status.textContent='No U.S. page views have been recorded yet.';
-   return;
-  }
-  status.textContent='';
+  status.textContent=rows.length?'':'No U.S. page views were recorded in this period.';
   const stateSelect=el('traffic-state');
   const totals=new Map(), stateDays=new Map(), cityDays=new Map(), cities=new Map();
   for(const {day,state,city,views} of rows){
@@ -27,40 +23,42 @@
    cityDays.set(stateDay+'|'+city,views);
   }
   const states=[...totals.keys()].sort();
-  for(const state of states)stateSelect.add(new Option(state,state));
-  const grid=[
-   'AK -- -- -- -- -- -- -- -- -- ME',
-   '-- -- -- -- -- -- -- -- VT NH MA',
-   'WA ID MT ND MN IL MI NY RI CT --',
-   'OR NV WY SD WI IN OH PA NJ -- --',
-   'CA UT CO NE IA KY WV VA MD DE --',
-   '-- AZ NM KS MO TN NC SC DC -- --',
-   '-- -- -- OK AR MS AL GA -- -- --',
-   'HI -- -- TX LA -- -- FL -- -- --'
-  ];
   const map=el('traffic-map');
-  const max=Math.max(...totals.values());
-  grid.forEach((line,y)=>line.split(' ').forEach((state,x)=>{
-   if(state==='--')return;
+  const names=new Map();
+  const max=Math.max(0,...totals.values());
+  const activePaths=[];
+  for(const path of map.querySelectorAll('[data-state]')){
+   const state=path.dataset.state;
+   const title=path.querySelector('title');
+   names.set(state,title.textContent);
    const views=totals.get(state)||0;
-   const tile=trafficElement('button',state);
-   tile.type='button';
-   tile.style.gridArea=(y+1)+' / '+(x+1);
-   tile.style.background=views?'rgba(255,215,108,'+(.25+.75*Math.sqrt(views/max))+')':'#29364a';
-   tile.style.color=views?'#101827':'#fff';
-   tile.title=state+': '+views+' page views';
-   tile.setAttribute('aria-label',tile.title);
-   tile.disabled=!views;
-   tile.onclick=()=>{stateSelect.value=state;renderTable();};
-   map.append(tile);
-  }));
+   title.textContent+=': '+views+' page views';
+   if(!views)continue;
+   activePaths.push(path);
+   path.style.fill='rgba(255,215,108,'+(.35+.65*Math.sqrt(views/max))+')';
+   path.tabIndex=0;
+   path.setAttribute('role','button');
+   path.setAttribute('aria-label',title.textContent);
+   const selectState=()=>{stateSelect.value=state;renderTable();};
+   path.addEventListener('click',selectState);
+   path.addEventListener('keydown',event=>{
+    if(event.key!=='Enter' && event.key!==' ')return;
+    event.preventDefault();
+    selectState();
+   });
+  }
+  const stateName=state=>names.get(state)||state;
+  states.sort((a,b)=>stateName(a).localeCompare(stateName(b)));
+  for(const state of states)stateSelect.add(new Option(stateName(state),state));
+  stateSelect.disabled=!states.length;
   function renderTable(){
    const state=stateSelect.value;
+   for(const path of activePaths)path.setAttribute('aria-pressed',String(path.dataset.state===state));
    const columns=state?[...cities.get(state)].sort((a,b)=>a.localeCompare(b)):states;
    const table=document.createElement('table');
-   table.createCaption().textContent=state?'Daily page views by city in '+state:'Daily page views by state';
+   table.createCaption().textContent=state?'Daily page views by city in '+stateName(state):'Daily page views by state';
    const header=table.createTHead().insertRow();
-   for(const label of ['Date',...columns.map(city=>city||'Unknown city')]){
+   for(const label of ['Date',...columns.map(column=>state?(column||'Unknown city'):stateName(column))]){
     const th=trafficElement('th',label);
     th.scope='col';
     header.append(th);
