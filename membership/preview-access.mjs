@@ -1,3 +1,4 @@
+import {serveLessonVideo} from './lesson-videos.mjs';
 import {questions} from '../survey-questions.js';
 import { controls, dialogs } from './preview-markup.mjs';
 import { sameOrigin } from './access.mjs';
@@ -85,6 +86,8 @@ export async function previewAsset(path,request,env,now=Date.now()) {
  if(!browser)return denied();
  const preview=await find(env.DB,browser);
  if(!preview || preview.ended || now>=preview.started_at+hour)return denied();
+ const lessonVideo=await serveLessonVideo(request,env.LESSON_VIDEOS);
+ if(lessonVideo)return lessonVideo;
  const assetPath=path.slice('/preview'.length);
  if(!entry && !/^\/(?:[\w.-]+\.(?:js|css)|assets\/[\w./%+-]+\.(?:webp|png|jpg|jpeg|gif|svg|avif))$/i.test(assetPath))return reply({error:'Not found.'},404);
  const url=new URL(request.url);

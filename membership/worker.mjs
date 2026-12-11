@@ -1,3 +1,4 @@
+import {serveLessonVideo} from './lesson-videos.mjs';
 import {addPreviewCookie,previewAPI,previewAsset,previewRecords} from './preview-access.mjs';
 import {entryHead,entryDialog} from './preview-entry.mjs';
 import { verifyToken } from '@clerk/backend';
@@ -237,6 +238,8 @@ export default {
     if(req.headers.get('sec-fetch-dest')==='document' || path==='/' || path==='/index.html') return Response.redirect(`${env.SITE_URL}/account`,302);
     return json({error:'An active membership is required.'},403);
    }
+   const lessonVideo=await serveLessonVideo(req,env.LESSON_VIDEOS);
+   if(lessonVideo)return lessonVideo;
    const asset=await env.ASSETS.fetch(req);
    const response=new Response(asset.body,asset);
    response.headers.set('Cache-Control','private, no-store');

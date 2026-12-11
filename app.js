@@ -3,52 +3,52 @@
   const state = { group: null, pageIndex: 0, activeStandard: null, labOpen: false, labStandard: null };
   const STORAGE_KEY = "mww-progress-v1";
   const VIDEO_TITLES = {
-    "https://go.screenpal.com/watch/cOfO6KnOkoC": "Orientation: What Does It Mean?",
-    "https://go.screenpal.com/watch/cOfO68nOkoR": "Congruence Through Transformations",
-    "https://go.screenpal.com/watch/cOfOXjnOkDt": "Dilations: Orientation and Congruence",
-    "https://go.screenpal.com/watch/cOfOX2nOkDE": "Rotations: Orientation and Congruence",
-    "https://go.screenpal.com/watch/cOfOXwnOkbA": "Reflections: Orientation and Congruence",
-    "https://go.screenpal.com/watch/cOfOX3nOkb2": "Translations: Orientation and Congruence",
-    "https://go.screenpal.com/watch/cOfOlYnOkYh": "Understanding Clockwise and Counterclockwise Rotations",
-    "https://go.screenpal.com/watch/cOfthunOpmB": "Determining Algebraic Rules for Rotations",
-    "https://go.screenpal.com/watch/cOfOlonOkqU": "Determining the Algebraic Rule for Translations",
-    "https://go.screenpal.com/watch/cOfUfhnOJ6F": "Developing the Algebraic Rule for Reflections",
-    "https://go.screenpal.com/watch/cOfUhunOJbD": "Identifying Dilation Problems",
-    "https://go.screenpal.com/watch/cOfUhlnOJo8": "Matching Translations to Rules, Graphs, and Descriptions",
-    "https://go.screenpal.com/watch/cOfUhNnOJqz": "Solving Problems with Reflections",
-    "https://go.screenpal.com/watch/cOfUhJnOJqe": "Understanding Rotation Rules and Graphs",
-    "https://go.screenpal.com/watch/cOfU12nOJrp": "Understanding Transformations in Geometry",
-    "https://go.screenpal.com/watch/cOfOlQnOkqo": "Area and Perimeter After a Dilation",
-    "https://go.screenpal.com/watch/cThUFQn6C0K": "Corresponding Sides in Shapes",
-    "https://go.screenpal.com/watch/cThUFRn6CvT": "Understanding Ratios in Geometry",
-    "https://go.screenpal.com/watch/cThUbHn6CYE": "Determining Similar Figures",
-    "https://go.screenpal.com/watch/cThUF2n6CZw": "Understanding Proportional Shapes",
-    "https://go.screenpal.com/watch/cThUb3n6CD2": "Understanding Figure Dilation",
-    "https://go.screenpal.com/watch/cThUF8n6CUW": "Understanding Dilation and Scale Factor",
-    "https://go.screenpal.com/watch/cThvqin6m": "Using the Numeric Solver to Solve for x",
-    "https://go.screenpal.com/watch/cThvq4n6mhL": "Simplifying Fractions with a Calculator",
-    "https://go.screenpal.com/watch/cOnjf1n395j": "Dilation and Scale Factor in Geometry",
-    "https://go.screenpal.com/watch/cOnjeJn39Cl": "Understanding Dilations: Changing Characteristics of Shapes",
-    "https://go.screenpal.com/watch/cOnjfDn395a": "Orientation and Dilation",
-    "https://go.screenpal.com/watch/cOnjewn39pp": "Exploring Dilations on a Coordinate Plane",
-    "https://go.screenpal.com/watch/cOnDoQn03s4": "Identifying Dilation as an Enlargement or Reduction",
-    "https://somup.com/cOnDoFWOTn": "Finding the Scale Factor with Coordinate Points",
-    "https://somup.com/cOnDoTWOTd": "Understanding Algebraic Scale Factors",
-    "https://go.screenpal.com/watch/cOnXVbn01bd": "Finding the Rise",
-    "https://go.screenpal.com/watch/cOnXVun01FG": "Finding the Run",
-    "https://go.screenpal.com/watch/cOnXVCn01qR": "Finding Slope from a Graph",
-    "https://go.screenpal.com/watch/cOnDo4n03Pu": "Understanding Proportional Relationships",
-    "https://somup.com/cOnDDfWOU8": "Understanding Unit Rate",
-    "https://somup.com/cOnb2iWu3R": "Reading Proportional Graphs",
-    "https://go.screenpal.com/watch/cOnTFTn0MMU": "Slope from a Table",
-    "https://somup.com/cOnOfxWE0s": "Slope from a Graph",
-    "https://go.screenpal.com/watch/cOnTFJn0MPL": "y-intercept from a Table",
-    "https://somup.com/cOnOfkWEZU": "y-intercept from a Graph",
-    "https://go.screenpal.com/watch/cOnTbgn0MEM": "Slope and y-intercept from a Situation",
-    "https://somup.com/cOnIFYW01D": "Solving for Slope with the Calculator",
-    "https://somup.com/cOnTbFW5aB": "Graphing Proportional Equations with the Calculator",
-    "https://go.screenpal.com/watch/cOnOf8n0Nr2": "Using a Calculator Table to Find Slope and y-intercept",
-    "https://go.screenpal.com/watch/cOnOhTn0NTU": "Using Graph Points to Find Slope and y-intercept"
+    "./lesson-videos/cOfO6KnOkoC": "Orientation: What Does It Mean?",
+    "./lesson-videos/cOfO68nOkoR": "Congruence Through Transformations",
+    "./lesson-videos/cOfOXjnOkDt": "Dilations: Orientation and Congruence",
+    "./lesson-videos/cOfOX2nOkDE": "Rotations: Orientation and Congruence",
+    "./lesson-videos/cOfOXwnOkbA": "Reflections: Orientation and Congruence",
+    "./lesson-videos/cOfOX3nOkb2": "Translations: Orientation and Congruence",
+    "./lesson-videos/cOfOlYnOkYh": "Understanding Clockwise and Counterclockwise Rotations",
+    "./lesson-videos/cOfthunOpmB": "Determining Algebraic Rules for Rotations",
+    "./lesson-videos/cOfOlonOkqU": "Determining the Algebraic Rule for Translations",
+    "./lesson-videos/cOfUfhnOJ6F": "Developing the Algebraic Rule for Reflections",
+    "./lesson-videos/cOfUhunOJbD": "Identifying Dilation Problems",
+    "./lesson-videos/cOfUhlnOJo8": "Matching Translations to Rules, Graphs, and Descriptions",
+    "./lesson-videos/cOfUhNnOJqz": "Solving Problems with Reflections",
+    "./lesson-videos/cOfUhJnOJqe": "Understanding Rotation Rules and Graphs",
+    "./lesson-videos/cOfU12nOJrp": "Understanding Transformations in Geometry",
+    "./lesson-videos/cOfOlQnOkqo": "Area and Perimeter After a Dilation",
+    "./lesson-videos/cThUFQn6C0K": "Corresponding Sides in Shapes",
+    "./lesson-videos/cThUFRn6CvT": "Understanding Ratios in Geometry",
+    "./lesson-videos/cThUbHn6CYE": "Determining Similar Figures",
+    "./lesson-videos/cThUF2n6CZw": "Understanding Proportional Shapes",
+    "./lesson-videos/cThUb3n6CD2": "Understanding Figure Dilation",
+    "./lesson-videos/cThUF8n6CUW": "Understanding Dilation and Scale Factor",
+    "./lesson-videos/cThvqin6m": "Using the Numeric Solver to Solve for x",
+    "./lesson-videos/cThvq4n6mhL": "Simplifying Fractions with a Calculator",
+    "./lesson-videos/cOnjf1n395j": "Dilation and Scale Factor in Geometry",
+    "./lesson-videos/cOnjeJn39Cl": "Understanding Dilations: Changing Characteristics of Shapes",
+    "./lesson-videos/cOnjfDn395a": "Orientation and Dilation",
+    "./lesson-videos/cOnjewn39pp": "Exploring Dilations on a Coordinate Plane",
+    "./lesson-videos/cOnDoQn03s4": "Identifying Dilation as an Enlargement or Reduction",
+    "./lesson-videos/cOnDoFn03L4": "Finding the Scale Factor with Coordinate Points",
+    "./lesson-videos/cOnDoOn03NC": "Understanding Algebraic Scale Factors",
+    "./lesson-videos/cOnXVbn01bd": "Finding the Rise",
+    "./lesson-videos/cOnXVun01FG": "Finding the Run",
+    "./lesson-videos/cOnXVCn01qR": "Finding Slope from a Graph",
+    "./lesson-videos/cOnDo4n03Pu": "Understanding Proportional Relationships",
+    "./lesson-videos/cOnDDfn00Vv": "Understanding Unit Rate",
+    "./lesson-videos/cOnb2in0OrY": "Reading Proportional Graphs",
+    "./lesson-videos/cOnTFTn0MMU": "Slope from a Table",
+    "./lesson-videos/cOnOfxn0NFh": "Slope from a Graph",
+    "./lesson-videos/cOnTFJn0MPL": "y-intercept from a Table",
+    "./lesson-videos/cOnOfpn0Nqi": "y-intercept from a Graph",
+    "./lesson-videos/cOnTbgn0MEM": "Slope and y-intercept from a Situation",
+    "./lesson-videos/cOnIFrn0DCW": "Solving for Slope with the Calculator",
+    "./lesson-videos/cOnTbqn0Mpi": "Graphing Proportional Equations with the Calculator",
+    "./lesson-videos/cOnOf8n0Nr2": "Using a Calculator Table to Find Slope and y-intercept",
+    "./lesson-videos/cOnOhTn0NTU": "Using Graph Points to Find Slope and y-intercept"
   };
   const $ = (selector) => document.querySelector(selector);
 
@@ -505,9 +505,7 @@
 
   function openVideo(video) {
     $("#videoTitle").textContent = video.title;
-    videoFrame.src = video.url.includes("go.screenpal.com/watch/")
-      ? video.url.replace("/watch/", "/player/")
-      : video.url;
+    videoFrame.src = video.url;
     videoDialog.showModal();
   }
 
@@ -732,12 +730,12 @@
   }
 
   const LABS = {
-    "8.12G": {title: "College Costs and Monthly Savings Plans", description: "Complete ten college savings questions. The first five guide you through estimating expenses, calculating family contributions, finding your share, and planning monthly savings. The next five let you solve independently. Each group begins with two drag-and-drop questions and ends with three multiple-choice questions.", summary: "Estimate annual college expenses and the cost for the college years being funded. Subtract family contributions and awarded scholarships, then account for existing savings. Divide the remaining goal by the months available to save. Round up to the next cent when needed so the plan covers the cost.", videos: [["https://go.screenpal.com/watch/cOhljlntYhe", "Understanding College Expenses"], ["https://go.screenpal.com/watch/cOhljDntYhw", "Ways to Fund Your College Experience"], ["https://go.screenpal.com/watch/cOhljJntY6h", "Developing a Plan to Pay for College Expenses"]]},
-    "8.12D": {title: "Simple and Compound Interest: From Formulas to Comparisons", description: "Complete twenty questions. The first seven guide you through choosing simple or compound interest, placing values, converting percent rates and time, and finding interest or total balance. Solve seven independent problems, then compare six pairs of accounts.", summary: "Simple interest uses I = Prt. Add the principal to find the total simple-interest balance. Annual compound interest uses A = P(1 + r)^t; subtract principal to find interest earned. Always divide percentages by 100, convert months to years, and compare the quantity the question asks for.", videos: [["https://go.screenpal.com/watch/cOhIhFnt3NR", "Comparing and Contrasting Simple and Compound Interest"], ["https://go.screenpal.com/watch/cOhYq1ntpzO", "Using the Calculator to Determine Interest Rate or Time"]]},
+    "8.12G": {title: "College Costs and Monthly Savings Plans", description: "Complete ten college savings questions. The first five guide you through estimating expenses, calculating family contributions, finding your share, and planning monthly savings. The next five let you solve independently. Each group begins with two drag-and-drop questions and ends with three multiple-choice questions.", summary: "Estimate annual college expenses and the cost for the college years being funded. Subtract family contributions and awarded scholarships, then account for existing savings. Divide the remaining goal by the months available to save. Round up to the next cent when needed so the plan covers the cost.", videos: [["./lesson-videos/cOhljlntYhe", "Understanding College Expenses"], ["./lesson-videos/cOhljDntYhw", "Ways to Fund Your College Experience"], ["./lesson-videos/cOhljJntY6h", "Developing a Plan to Pay for College Expenses"]]},
+    "8.12D": {title: "Simple and Compound Interest: From Formulas to Comparisons", description: "Complete twenty questions. The first seven guide you through choosing simple or compound interest, placing values, converting percent rates and time, and finding interest or total balance. Solve seven independent problems, then compare six pairs of accounts.", summary: "Simple interest uses I = Prt. Add the principal to find the total simple-interest balance. Annual compound interest uses A = P(1 + r)^t; subtract principal to find interest earned. Always divide percentages by 100, convert months to years, and compare the quantity the question asks for.", videos: [["./lesson-videos/cOhIhFnt3NR", "Comparing and Contrasting Simple and Compound Interest"], ["./lesson-videos/cOhYq1ntpzO", "Using the Calculator to Determine Interest Rate or Time"]]},
     "8.12C": {title: "Small Deposits, Growing Savings", description: "Answer seven multiple-choice questions explaining how regular investments and interest help college and retirement savings grow over time.", summary: "Regular small deposits accumulate over time. Interest adds to the balance, and earlier interest can earn additional interest. Starting sooner gives savings more time to grow.", videos: []},
-    "8.12A": {title: "Cost of Credit: Compare Rates and Loan Lengths", description: "Complete ten loan comparisons. The first five guide you through substituting values, converting percentages, calculating simple interest, and comparing the costs. The last five ask you to compare loans independently.", summary: "You compared the total simple interest for different annual rates and loan lengths. You converted percent rates to decimals, used time in years, and found the difference between the borrowing costs. Considering both rate and time helps you choose the loan with less total interest.", videos: [["https://go.screenpal.com/watch/cOhIeRnt3dt", "Applying the Interest Rate Using the Calculator"], ["https://somup.com/cOhIfuVVuxo", "Calculating the Cost of Credit"]]},
-    "8.11B": {title: "Mean Absolute Deviation: Four Steps to Independence", description: "Complete ten questions. In the first five, find the mean, subtract the mean from each value, take each difference’s absolute value, and average those absolute differences. Then solve five multiple-choice problems directly for the mean absolute deviation.", summary: "You calculated mean absolute deviation through four steps and then applied the process independently. MAD is the average distance of the data values from their mean. Every observation counts, including repeated values and zero distances; MAD uses the same units as the data.", videos: [["https://go.screenpal.com/watch/cOhIeMnt3JM", "Mean Absolute Deviation Using the Calculator"]]},
-    "8.11A": {title: "Scatterplots: Sort and Interpret Associations", description: "Complete six questions. First sort nine graphs, mathematical statements, and situations into three categories. Then answer five multiple-choice questions about observed trends, matching plotted data, and nonlinear association.", summary: "You connected negative linear, positive linear, and no association across graphs, mathematical statements, and situations. You matched paired data to a scatterplot and distinguished a curved nonlinear pattern from a straight-line trend or no association.", videos: [["https://go.screenpal.com/watch/cOh6hRnt2aK", "Understanding Negative Linear Associations"], ["https://go.screenpal.com/watch/cOh61hnt2zf", "Understanding Positive Linear Associations"], ["https://go.screenpal.com/watch/cOh612nt2zz", "Understanding No Association"]]},
+    "8.12A": {title: "Cost of Credit: Compare Rates and Loan Lengths", description: "Complete ten loan comparisons. The first five guide you through substituting values, converting percentages, calculating simple interest, and comparing the costs. The last five ask you to compare loans independently.", summary: "You compared the total simple interest for different annual rates and loan lengths. You converted percent rates to decimals, used time in years, and found the difference between the borrowing costs. Considering both rate and time helps you choose the loan with less total interest.", videos: [["./lesson-videos/cOhIeRnt3dt", "Applying the Interest Rate Using the Calculator"], ["./lesson-videos/cOhIfunt3sn", "Calculating the Cost of Credit"]]},
+    "8.11B": {title: "Mean Absolute Deviation: Four Steps to Independence", description: "Complete ten questions. In the first five, find the mean, subtract the mean from each value, take each difference’s absolute value, and average those absolute differences. Then solve five multiple-choice problems directly for the mean absolute deviation.", summary: "You calculated mean absolute deviation through four steps and then applied the process independently. MAD is the average distance of the data values from their mean. Every observation counts, including repeated values and zero distances; MAD uses the same units as the data.", videos: [["./lesson-videos/cOhIeMnt3JM", "Mean Absolute Deviation Using the Calculator"]]},
+    "8.11A": {title: "Scatterplots: Sort and Interpret Associations", description: "Complete six questions. First sort nine graphs, mathematical statements, and situations into three categories. Then answer five multiple-choice questions about observed trends, matching plotted data, and nonlinear association.", summary: "You connected negative linear, positive linear, and no association across graphs, mathematical statements, and situations. You matched paired data to a scatterplot and distinguished a curved nonlinear pattern from a straight-line trend or no association.", videos: [["./lesson-videos/cOh6hRnt2aK", "Understanding Negative Linear Associations"], ["./lesson-videos/cOh61hnt2zf", "Understanding Positive Linear Associations"], ["./lesson-videos/cOh612nt2zz", "Understanding No Association"]]},
     "8.9A": {
       title: "Two Lines, One Solution",
       description: "Answer seven multiple choice questions about the intersection of two graphed linear equations. Check each solution in both equations.",
@@ -771,8 +769,8 @@
       description: "Read the entire situation, then the question. Work through seven guided comparisons and twelve independent ones. Mark the relationship clue, collect variable terms and constants, and build a one-variable equation or inequality with x on both sides. The complete comparison appears after a correct check.",
       summary: "You used words such as equal, more than, at most, and at least to compare two complete expressions. You tracked signed variable terms and constants, expanded geometric expressions, combined like terms, and wrote equations or inequalities with x on both sides.",
       videos: [
-        ["https://go.screenpal.com/watch/cOfIcVnOer1", "Watch Me First"],
-        ["https://go.screenpal.com/watch/cOflF0nOnK6", "Basic Equation and Inequality Set-Up"]
+        ["./lesson-videos/cOfIcVnOer1", "Watch Me First"],
+        ["./lesson-videos/cOflF0nOnK6", "Basic Equation and Inequality Set-Up"]
       ]
     },
     "8.5A": {
@@ -780,10 +778,10 @@
       description: "Work through twelve proportional relationships. Each problem begins with a graph, equation, table, or real-world situation, and you build the other three representations. Use two quality points when graphing, complete every missing table value, and write each equation in the form y = kx + b.",
       summary: "You connected proportional graphs, equations, tables, and real-world situations. In every representation, the slope k is the constant of proportionality: it tells how much y changes for each increase of 1 in x. Every proportional graph is a straight line through the origin, every table includes the pair (0, 0), and every equation can be written as y = kx + 0. That is why all twelve y-intercepts were zero.",
       videos: [
-        ["https://somup.com/cOefFGWNaN", "Proportional Relationships and Equations"],
-        ["https://somup.com/cOefFfWNyn", "Graphing a Proportional Relationship"],
-        ["https://somup.com/cOefF2WNyC", "Creating a Proportional Table"],
-        ["https://somup.com/cOefqlWNAR", "Creating a Proportional Table with a Calculator"]
+        ["./lesson-videos/cOefFmnZIWr", "Proportional Relationships and Equations"],
+        ["./lesson-videos/cOefFfnZIL9", "Graphing a Proportional Relationship"],
+        ["./lesson-videos/cOefF2nZI8x", "Creating a Proportional Table"],
+        ["./lesson-videos/cOefqlnZ2ea", "Creating a Proportional Table with a Calculator"]
       ]
     },
     "8.5B": {
@@ -791,10 +789,10 @@
       description: "Work through twelve non-proportional linear relationships. Each problem begins with a graph, equation, table, or real-world situation, and you build the other three representations. Use two quality points when graphing, complete every missing table value, and connect the rate of change m and initial value b in y = mx + b.",
       summary: "You connected non-proportional graphs, equations, tables, and real-world situations. The slope m tells how much y changes for each increase of 1 in x, while the y-intercept b tells the value of y when x = 0. Every relationship in this lab had a nonzero starting value, so its graph crossed the y-axis above zero and did not pass through the origin. You also learned that a table may not show x = 0 directly—you can use the constant rate of change to work backward and identify b.",
       videos: [
-        ["https://go.screenpal.com/watch/cOefYvnZ2DB", "Graphing Non-Proportional Situations"],
-        ["https://go.screenpal.com/watch/cOehIvnZDRZ", "Converting Non-Proportional Situations into Tables"],
-        ["https://somup.com/cOefq8WNpX", "Converting Non-Proportional Situations into Equations"],
-        ["https://go.screenpal.com/watch/cOefYvnZ2DB", "Graphing a Non-Proportional Situation with the Calculator"]
+        ["./lesson-videos/cOefYvnZ2DB", "Graphing Non-Proportional Situations"],
+        ["./lesson-videos/cOehIvnZDRZ", "Converting Non-Proportional Situations into Tables"],
+        ["./lesson-videos/cOefq8nZ26H", "Converting Non-Proportional Situations into Equations"],
+        ["./lesson-videos/cOefYvnZ2DB", "Graphing a Non-Proportional Situation with the Calculator"]
       ]
     },
     "8.5C": {
@@ -802,10 +800,10 @@
       description: "Create three original 10-point scatterplots, then sort twenty-eight more scatterplots by the kind of pattern they show. Look at the overall shape of the data: a linear relationship follows a straight-line trend, even when the points do not land perfectly on one line.",
       summary: "You created positive, negative, and no-association scatterplots and classified twenty-eight additional bivariate data sets. A positive linear association rises from left to right, while a negative linear association falls from left to right. The points do not have to form a perfect line; they must cluster around a straight-line trend. Curved patterns and data with no clear direction do not suggest a linear relationship.",
       videos: [
-        ["https://somup.com/cOeh2oWPZP", "Understanding Bivariate Sets of Data"],
-        ["https://go.screenpal.com/watch/cOeh2OnZbiF", "Positive Linear Association"],
-        ["https://go.screenpal.com/watch/cOeh2OnZbiF", "Negative Linear Association"],
-        ["https://go.screenpal.com/watch/cOeh2OnZbiF", "No Association"]
+        ["./lesson-videos/cOeh2onZbh4", "Understanding Bivariate Sets of Data"],
+        ["./lesson-videos/cOeh2OnZbiF", "Positive Linear Association"],
+        ["./lesson-videos/cOeh2OnZbiF", "Negative Linear Association"],
+        ["./lesson-videos/cOeh2OnZbiF", "No Association"]
       ]
     },
     "8.5D": {
@@ -813,8 +811,8 @@
       description: "Study ten realistic scatterplots with clustered data. First choose the line that best represents the overall trend; then use that line to make the closest reasonable prediction. The work-paper side of every problem stays open for your slope, equation, plotted answer choices, and other calculations.",
       summary: "You selected trend lines that passed through the middle of clustered data with roughly the same number of points above and below. You rejected lines that opposed the association or sat above or below nearly every point. Then you used each best-fit line to estimate values. A prediction from a trend line is an approximation, so the best answer is the reasonable value closest to the line—not necessarily an exact data point.",
       videos: [
-        ["https://go.screenpal.com/watch/cOeh2AnZbQk", "Understanding and Creating Quality Trend Lines"],
-        ["https://go.screenpal.com/watch/cOehoQnZbDb", "Using Trend Lines for Predictions"]
+        ["./lesson-videos/cOeh2AnZbQk", "Understanding and Creating Quality Trend Lines"],
+        ["./lesson-videos/cOehoQnZbDb", "Using Trend Lines for Predictions"]
       ]
     },
     "8.5E": {
@@ -822,10 +820,10 @@
       description: "Work through six direct-variation situations. For each one, identify the independent and dependent variables, build k as a word ratio, substitute the known values to find the constant of variation, write y = kx, and use the equation to solve a new question.",
       summary: "You connected the language of direct variation to the equation y = kx. In every problem, x was the independent variable, y was the dependent variable, and k = y/x described how much y there is for one unit of x. Once k was known, the same constant was used to solve a new value in the situation.",
       videos: [
-        ["https://go.screenpal.com/watch/cOehoonZbb2", "Direct Variation Overview"],
-        ["https://somup.com/cOehowWPxw", "Understanding Dependent Variables"],
-        ["https://somup.com/cOehoZWPwR", "Understanding Independent Variables"],
-        ["https://somup.com/cOehoYWPwv", "Calculating the Constant of Proportionality"]
+        ["./lesson-videos/cOehoonZbb2", "Direct Variation Overview"],
+        ["./lesson-videos/cOehownZbYA", "Understanding Dependent Variables"],
+        ["./lesson-videos/cOehoZnZbqn", "Understanding Independent Variables"],
+        ["./lesson-videos/cOehoYnZbFo", "Calculating the Constant of Proportionality"]
       ]
     },
     "8.5F": {
@@ -857,11 +855,11 @@
       description: "Drag, label, and identify the parts needed to find the volume of a cylinder. Build the formula, locate the base and height in upright and sideways cylinders, then connect the circular base to radius and practice finding radius from labeled circle diagrams.",
       summary: "You identified the parts of the cylinder volume formula, located the area of the base and the height in upright and sideways cylinders, connected the circular base to radius, and used a full edge-to-edge measure through the center to determine the radius.",
       videos: [
-        ["https://somup.com/cOeIe2Vcjui", "Volume of a Cylinder"],
-        ["https://somup.com/cOeIe0Vcjug", "Area of the Base"],
-        ["https://somup.com/cOeIezVcjUu", "Height of the Cylinder"],
-        ["https://somup.com/cOeIemVcjU9", "V = B × h"],
-        ["https://somup.com/cOeIf4Vcjx4", "V = πr²h"]
+        ["./lesson-videos/cOeIe2nZpL6", "Volume of a Cylinder"],
+        ["./lesson-videos/cOeIeZnZpNI", "Area of the Base"],
+        ["./lesson-videos/cOeIeAnZp85", "Height of the Cylinder"],
+        ["./lesson-videos/cOeIemnZpPm", "V = B × h"],
+        ["./lesson-videos/cOeIfanZCVZ", "V = πr²h"]
       ]
     },
     "8.6C": {
@@ -869,10 +867,10 @@
       description: "Each question shows three right triangles with attached squares. One square is already labeled on each triangle. Drag the six remaining squares from the bank to complete true right triangles.",
       summary: "You matched side-length labels and square-area labels to complete right triangles. You used the Pythagorean relationship to decide whether each label represented a side length or the area of a square built on a side.",
       videos: [
-        ["https://somup.com/cOeIeRVcjva", "Legs in the Pythagorean Theorem"],
-        ["https://somup.com/cOeIfeVcjvN", "Hypotenuse in the Pythagorean Theorem"],
-        ["https://somup.com/cOeIfTVcjwW", "Area Model for the Pythagorean Theorem"],
-        ["https://somup.com/cOeIfXVcjwq", "Why Use the Pythagorean Theorem?"]
+        ["./lesson-videos/cOeIeRnZp9W", "Legs in the Pythagorean Theorem"],
+        ["./lesson-videos/cOeIfenZpRw", "Hypotenuse in the Pythagorean Theorem"],
+        ["./lesson-videos/cOeIfOnZCcZ", "Area Model for the Pythagorean Theorem"],
+        ["./lesson-videos/cOeIfXnZpSa", "Why Use the Pythagorean Theorem?"]
       ]
     },
     "8.7A": {
@@ -886,16 +884,16 @@
       description: "Work through fifteen surface-area problems in three phases. First turn 3D prisms and cylinders to identify their two bases, calculate B and P from one base, identify h as the distance between the bases, and build both lateral and total surface-area formulas. Then solve real-world covering and painting situations from nets. Finish by working backward to find missing measures.",
       summary: "You learned that B and P come from one two-dimensional base, while h is the distance between the two congruent parallel bases. You used L = Ph for lateral surface area and S = Ph + 2B for total surface area, recognized when real-world situations include or exclude the bases, interpreted nets, and worked backward from surface area to find missing dimensions.",
       videos: [
-        ["https://go.screenpal.com/watch/cOewrnnTaAP", "Finding Total Surface Area of 3D Figures"],
-        ["https://go.screenpal.com/watch/cOewr3nTakp", "Finding the Perimeter of Bases in Geometry"],
-        ["https://go.screenpal.com/watch/cOewrQnTaBR", "Understanding Height in Geometry"],
-        ["https://go.screenpal.com/watch/cOewrgnTaCG", "Finding the Area of the Base"],
-        ["https://go.screenpal.com/watch/cOfVnZnTzQX", "Lateral Surface Area of a Cylinder"],
-        ["https://go.screenpal.com/watch/cOfVnMnTzI1", "Total Surface Area of a Cylinder"],
-        ["https://go.screenpal.com/watch/cOfVeMnTzqP", "Lateral Surface Area of a Rectangular Prism"],
-        ["https://go.screenpal.com/watch/cOfVeFnTzDX", "Total Surface Area of a Rectangular Prism"],
-        ["https://go.screenpal.com/watch/cOewr9nTaE7", "Lateral Surface Area of a Triangular Prism"],
-        ["https://go.screenpal.com/watch/cOew36nTaGS", "Total Surface Area of a Triangular Prism"]
+        ["./lesson-videos/cOewrnnTaAP", "Finding Total Surface Area of 3D Figures"],
+        ["./lesson-videos/cOewr3nTakp", "Finding the Perimeter of Bases in Geometry"],
+        ["./lesson-videos/cOewrQnTaBR", "Understanding Height in Geometry"],
+        ["./lesson-videos/cOewrgnTaCG", "Finding the Area of the Base"],
+        ["./lesson-videos/cOfVnZnTzQX", "Lateral Surface Area of a Cylinder"],
+        ["./lesson-videos/cOfVnMnTzI1", "Total Surface Area of a Cylinder"],
+        ["./lesson-videos/cOfVeMnTzqP", "Lateral Surface Area of a Rectangular Prism"],
+        ["./lesson-videos/cOfVeFnTzDX", "Total Surface Area of a Rectangular Prism"],
+        ["./lesson-videos/cOewr9nTaE7", "Lateral Surface Area of a Triangular Prism"],
+        ["./lesson-videos/cOew36nTaGS", "Total Surface Area of a Triangular Prism"]
       ]
     },
     "8.7C": {
@@ -903,9 +901,9 @@
       description: "Work through fifteen open-response problems. The first ten mix missing-leg and missing-hypotenuse situations without telling you which kind you are solving. Six use figures with an embedded right triangle and four are word-only situations. For each, identify the legs and hypotenuse, substitute into a² + b² = c², and solve. The final five use the converse of the Pythagorean Theorem to determine whether three side lengths form a right triangle.",
       summary: "You identified right triangles inside figures and situations, labeled the legs and hypotenuse, substituted correctly into a² + b² = c², solved for missing legs and hypotenuses, rounded non-whole answers to the nearest hundredth, and used the converse by comparing a² + b² with c².",
       videos: [
-        ["https://go.screenpal.com/watch/cOfeDgnT5NR", "Using the Pythagorean Theorem to Find Missing Side Lengths"],
-        ["https://go.screenpal.com/watch/cOfeDPnT59i", "Using the Pythagorean Theorem to Find the Leg of a Right Triangle"],
-        ["https://go.screenpal.com/watch/cOfebZnT5SF", "Converse of the Pythagorean Theorem"]
+        ["./lesson-videos/cOfeDgnT5NR", "Using the Pythagorean Theorem to Find Missing Side Lengths"],
+        ["./lesson-videos/cOfeDPnT59i", "Using the Pythagorean Theorem to Find the Leg of a Right Triangle"],
+        ["./lesson-videos/cOfebZnT5SF", "Converse of the Pythagorean Theorem"]
       ]
     },
     "8.7D": {
@@ -913,7 +911,7 @@
       description: "Work through seven coordinate-plane distance problems. In every graph, the x-axis and y-axis use different interval values. Count the horizontal and vertical legs directly from the grid using each axis's numbered scale, then use those two leg lengths in the Pythagorean Theorem to find the distance between the points.",
       summary: "You found distance between two points by counting the horizontal and vertical legs of a right triangle on coordinate grids whose x- and y-axes used different scales. You used the axis labels to measure each leg correctly, substituted the two leg lengths into a² + b² = c², solved for the hypotenuse, and rounded non-whole distances to the nearest hundredth.",
       videos: [
-        ["https://go.screenpal.com/watch/cOfebynT5WY", "Distance on the Coordinate Plane"]
+        ["./lesson-videos/cOfebynT5WY", "Distance on the Coordinate Plane"]
       ]
     },
     "8.4A": {
@@ -921,9 +919,9 @@
       description: "Choose four exact points on each line. The lab groups them into two pairs, and you complete the rise-first, run-second process for both pairs to prove that the slope stays the same. Pay attention to the value of each axis interval: the first five problems coach every move, and the final ten ask you to determine and enter both sets of signed changes yourself.",
       summary: "You calculated slope twice on every line and proved that any two pairs of points on the same line produce the same slope. The rise is the signed change in y, and the run is the signed change in x; when you move from the left point to the right point, the run is positive while the rise may be positive, negative, or zero. A vertical line has a run of zero, so both calculations show that its slope is undefined, while a horizontal line has a rise of zero and slope zero. You also connected the matching rise-over-run ratios to the equation and noticed that proportional lines pass through the origin while nonproportional lines have a nonzero y-intercept.",
       videos: [
-        ["https://go.screenpal.com/watch/cOnXVbn01bd", "Finding the Rise"],
-        ["https://go.screenpal.com/watch/cOnXVun01FG", "Finding the Run"],
-        ["https://go.screenpal.com/watch/cOnXVCn01qR", "Finding Slope from a Graph"]
+        ["./lesson-videos/cOnXVbn01bd", "Finding the Rise"],
+        ["./lesson-videos/cOnXVun01FG", "Finding the Run"],
+        ["./lesson-videos/cOnXVCn01qR", "Finding Slope from a Graph"]
       ]
     },
     "8.4B": {
@@ -931,10 +929,10 @@
       description: "Connect ten real-world proportional situations to their graphs. First, match five situations to the correct graph; then build five graphs by choosing two quality points, drawing the line, and submitting it for coaching. Every graph names the quantities on both axes and states what one interval represents so you can turn the unit rate into a reliable rise-and-run move.",
       summary: "You matched proportional situations to graphs and constructed graphs from two points of your choice. A proportional relationship has a constant unit rate, so its graph is a straight line through the origin and its slope equals the unit rate. Reading each axis interval before plotting helps you convert the rate into a grid move; multiply the rise and run by the same amount until both coordinates land on exact grid intersections. Two accurate points determine the line, and choosing points farther apart makes the relationship easier to verify.",
       videos: [
-        ["https://go.screenpal.com/watch/cOnDo4n03Pu", "Understanding Proportional Relationships"],
-        ["https://somup.com/cOnDDfWOU8", "Understanding Unit Rate"],
-        ["https://somup.com/cOnb2iWu3R", "Reading Proportional Graphs"],
-        ["https://somup.com/cOnTbFW5aB", "Graphing Proportional Equations with the Calculator"]
+        ["./lesson-videos/cOnDo4n03Pu", "Understanding Proportional Relationships"],
+        ["./lesson-videos/cOnDDfn00Vv", "Understanding Unit Rate"],
+        ["./lesson-videos/cOnb2in0OrY", "Reading Proportional Graphs"],
+        ["./lesson-videos/cOnTbqn0Mpi", "Graphing Proportional Equations with the Calculator"]
       ]
     },
     "8.3A": {
@@ -942,10 +940,10 @@
       description: "Turn the second drawing so the figures are easier to compare, discover and color-match corresponding sides, then build valid proportions and solve for missing measures. The lab guides each decision and gives a helpful clue whenever a match or ratio needs another look.",
       summary: "You aligned similar figures, traced corresponding sides, and used color to keep ratios in the same order. A dilation preserves angle measures and creates proportional corresponding side lengths, even when the figures are drawn at different rotations on the page. Valid proportions compare Figure I to Figure II, use the reciprocal consistently, or compare matching pairs of sides within each figure. In real situations, mark corresponding lengths first, write one consistent proportion, and then solve for the missing measure.",
       videos: [
-        ["https://go.screenpal.com/watch/cThUFQn6C0K", "Corresponding Sides in Shapes"],
-        ["https://go.screenpal.com/watch/cThUFRn6CvT", "Understanding Ratios in Geometry"],
-        ["https://go.screenpal.com/watch/cThUbHn6CYE", "Determining Similar Figures"],
-        ["https://go.screenpal.com/watch/cThUF8n6CUW", "Understanding Dilation and Scale Factor"]
+        ["./lesson-videos/cThUFQn6C0K", "Corresponding Sides in Shapes"],
+        ["./lesson-videos/cThUFRn6CvT", "Understanding Ratios in Geometry"],
+        ["./lesson-videos/cThUbHn6CYE", "Determining Similar Figures"],
+        ["./lesson-videos/cThUF8n6CUW", "Understanding Dilation and Scale Factor"]
       ]
     },
     "8.3B": {
@@ -953,10 +951,10 @@
       description: "Choose the origin as the center of dilation, then drag one glowing vertex along its ray. The entire figure will grow or shrink with that point, helping you see which attributes change and which stay fixed.",
       summary: "You created five reductions and five enlargements with the origin as the center of dilation. Every coordinate, distance from the origin, side length, and perimeter is multiplied by the scale factor k, while area is multiplied by k². Corresponding angle measures, orientation, shape, and parallel relationships do not change, so the original figure and its dilation remain similar. A scale factor between 0 and 1 makes a reduction, and a scale factor greater than 1 makes an enlargement; when k is not 1, congruence is not preserved.",
       videos: [
-        ["https://go.screenpal.com/watch/cOnjf1n395j", "Dilation and Scale Factor in Geometry"],
-        ["https://go.screenpal.com/watch/cOnjeJn39Cl", "Changing and Unchanging Attributes"],
-        ["https://go.screenpal.com/watch/cOnjfDn395a", "Orientation and Dilation"],
-        ["https://go.screenpal.com/watch/cOnjewn39pp", "Dilations on a Coordinate Plane"]
+        ["./lesson-videos/cOnjf1n395j", "Dilation and Scale Factor in Geometry"],
+        ["./lesson-videos/cOnjeJn39Cl", "Changing and Unchanging Attributes"],
+        ["./lesson-videos/cOnjfDn395a", "Orientation and Dilation"],
+        ["./lesson-videos/cOnjewn39pp", "Dilations on a Coordinate Plane"]
       ]
     },
     "8.3C": {
@@ -964,9 +962,9 @@
       description: "Connect descriptions, coordinate pairs, and figures on coordinate planes to algebraic dilation rules. Each question asks you to use the same multiplier for both coordinates and explain whether the result is a reduction, an enlargement, a translation, or not a dilation.",
       summary: "You matched verbal descriptions, coordinate pairs, and coordinate-plane figures to algebraic dilation rules. A dilation centered at the origin multiplies both coordinates by the same positive scale factor: (x, y) → (kx, ky). A scale factor between 0 and 1 creates a reduction, while a scale factor greater than 1 creates an enlargement. Adding constants describes a translation, and using different multipliers for x and y does not create a dilation because the figure’s proportions change.",
       videos: [
-        ["https://go.screenpal.com/watch/cOnDoQn03s4", "Identifying Dilation as an Enlargement or Reduction"],
-        ["https://somup.com/cOnDoFWOTn", "Finding the Scale Factor with Coordinate Points"],
-        ["https://somup.com/cOnDoTWOTd", "Understanding Algebraic Scale Factors"]
+        ["./lesson-videos/cOnDoQn03s4", "Identifying Dilation as an Enlargement or Reduction"],
+        ["./lesson-videos/cOnDoFn03L4", "Finding the Scale Factor with Coordinate Points"],
+        ["./lesson-videos/cOnDoOn03NC", "Understanding Algebraic Scale Factors"]
       ]
     },
     "8.2A": {
@@ -974,12 +972,12 @@
       description: "First, drag or tap each number into its most specific category. Then choose the visual that correctly represents five relationships among the real-number sets.",
       summary: "You built the real-number system by simplifying and classifying different forms of numbers. Natural, whole, integer, and rational numbers are nested because every smaller set also belongs to the sets surrounding it. Repeating or terminating decimals are rational, while nonterminating, nonrepeating numbers are irrational. When classifying a number, simplify it first and then identify its most specific home.",
       videos: [
-        ["https://go.screenpal.com/watch/cTe3f2niYMB", "Understanding Real Numbers"],
-        ["https://go.screenpal.com/watch/cTe3fTniYLf", "Understanding Rational Numbers"],
-        ["https://go.screenpal.com/watch/cTe3fAniYL5", "Understanding Integers and Whole Numbers"],
-        ["https://go.screenpal.com/watch/cTe31JniYSa", "Understanding Whole Numbers"],
-        ["https://go.screenpal.com/watch/cTe31LniYS9", "Understanding Natural Numbers"],
-        ["https://go.screenpal.com/watch/cTe3fjniYMF", "Understanding Irrational Numbers"]
+        ["./lesson-videos/cTe3f2niYMB", "Understanding Real Numbers"],
+        ["./lesson-videos/cTe3fTniYLf", "Understanding Rational Numbers"],
+        ["./lesson-videos/cTe3fAniYL5", "Understanding Integers and Whole Numbers"],
+        ["./lesson-videos/cTe31JniYSa", "Understanding Whole Numbers"],
+        ["./lesson-videos/cTe31LniYS9", "Understanding Natural Numbers"],
+        ["./lesson-videos/cTe3fjniYMF", "Understanding Irrational Numbers"]
       ]
     },
     "8.2B": {
@@ -987,12 +985,12 @@
       description: "Place square roots in relation to integers and unlabeled midpoint ticks. Then use square roots to find missing side lengths in five original real-world square-area problems.",
       summary: "You estimated square roots by locating the perfect squares on either side of each radicand. The closer the radicand is to one perfect square, the closer its square root is to that integer, and the unlabeled midpoint helps you decide which half of the interval contains the value. In square situations, area equals side length squared, so finding a missing side length requires the square root of the area. Use nearby perfect squares to check whether a calculator estimate is reasonable.",
       videos: [
-        ["https://go.screenpal.com/watch/cTetFPniALx", "Squares and Square Roots"],
-        ["https://go.screenpal.com/watch/cTetqeniANT", "Understanding Squaring Numbers"],
-        ["https://go.screenpal.com/watch/cTeuclniBvT", "Area of a Square and Square Roots"],
-        ["https://go.screenpal.com/watch/cTeucmniByc", "Understanding Square Roots"],
-        ["https://go.screenpal.com/watch/cTeuc0niBwY", "Perfect Squares on a Number Line"],
-        ["https://go.screenpal.com/watch/cTeuc4niBxX", "Understanding Non-Perfect Squares"]
+        ["./lesson-videos/cTetFPniALx", "Squares and Square Roots"],
+        ["./lesson-videos/cTetqeniANT", "Understanding Squaring Numbers"],
+        ["./lesson-videos/cTeuclniBvT", "Area of a Square and Square Roots"],
+        ["./lesson-videos/cTeucmniByc", "Understanding Square Roots"],
+        ["./lesson-videos/cTeuc0niBwY", "Perfect Squares on a Number Line"],
+        ["./lesson-videos/cTeuc4niBxX", "Understanding Non-Perfect Squares"]
       ]
     },
     "8.2C": {
@@ -1000,15 +998,15 @@
       description: "Convert very small and very large numbers in both directions, then identify the coefficient and exponent in scientific notation. Enter each response yourself so every zero and exponent sign matters.",
       summary: "You converted very small and very large values between standard notation and scientific notation. A positive exponent represents a value greater than or equal to one, while a negative exponent represents a value between zero and one. Zeros between nonzero digits are part of the number and must remain in the coefficient or standard-form value. A scientific-notation coefficient is at least 1 but less than 10, and the exponent records how many places the decimal moves.",
       videos: [
-        ["https://go.screenpal.com/watch/cTffDtniSGz", "Understanding Decimal Notation"],
-        ["https://go.screenpal.com/watch/cTffDUniSGN", "Understanding Scientific Notation"],
-        ["https://go.screenpal.com/watch/cTfnFEniMN5", "Large Numbers to Scientific Notation"],
-        ["https://go.screenpal.com/watch/cTfn31niLZE", "Expanding Scientific Notation"],
-        ["https://go.screenpal.com/watch/cTfnF8niMP5", "Simplifying Scientific Notation"],
-        ["https://go.screenpal.com/watch/cTfnqQniMSh", "Scientific to Standard Notation"],
-        ["https://go.screenpal.com/watch/cTffDgniSHv", "Coefficients in Scientific Notation"],
-        ["https://go.screenpal.com/watch/cTffbjniS7d", "Exponents in Scientific Notation"],
-        ["https://go.screenpal.com/watch/cTffDLniSdW", "Base 10 in Scientific Notation"]
+        ["./lesson-videos/cTffDtniSGz", "Understanding Decimal Notation"],
+        ["./lesson-videos/cTffDUniSGN", "Understanding Scientific Notation"],
+        ["./lesson-videos/cTfnFEniMN5", "Large Numbers to Scientific Notation"],
+        ["./lesson-videos/cTfn31niLZE", "Expanding Scientific Notation"],
+        ["./lesson-videos/cTfnF8niMP5", "Simplifying Scientific Notation"],
+        ["./lesson-videos/cTfnqQniMSh", "Scientific to Standard Notation"],
+        ["./lesson-videos/cTffDgniSHv", "Coefficients in Scientific Notation"],
+        ["./lesson-videos/cTffbjniS7d", "Exponents in Scientific Notation"],
+        ["./lesson-videos/cTffDLniSdW", "Base 10 in Scientific Notation"]
       ]
     },
     "8.2D": {
@@ -1017,8 +1015,8 @@
       summary: "You ordered and compared natural numbers, whole numbers, integers, rational numbers, and irrational numbers written in different forms. A decimal approximation creates a common form for comparing fractions, square roots, and familiar irrational values such as π. When negative values are involved, the number farther left on the number line is smaller, even when its absolute value is greater. To find a value between two numbers, first estimate both endpoints to the same decimal place and choose a value that is greater than the lower endpoint and less than the upper endpoint.",
       videoPlacement: "practice",
       videos: [
-        ["https://go.screenpal.com/watch/cTfjqhnjQJj", "Using the Calculator to Order Real Numbers"],
-        ["https://go.screenpal.com/watch/cTfl0bnj3pd", "Identifying a Value Between Two Numbers"]
+        ["./lesson-videos/cTfjqhnjQJj", "Using the Calculator to Order Real Numbers"],
+        ["./lesson-videos/cTfl0bnj3pd", "Identifying a Value Between Two Numbers"]
       ]
     },
     "8.10A": {
@@ -1026,12 +1024,12 @@
       description: "Compare all four transformations on a coordinate plane. Name the exact transformation, then decide what happened to orientation and congruence.",
       summary: "You explored how translation, rotation, reflection, and dilation affect a figure. Translation and dilation keep the figure facing the same way, while rotations and reflections change its orientation in this word wall’s visual definition. Translations, rotations, and reflections preserve congruence because side lengths and angle measures stay the same. A dilation changes size, so it does not preserve congruence unless its scale factor is 1.",
       videos: [
-        ["https://go.screenpal.com/watch/cOfO6KnOkoC", "Orientation: What Does It Mean?"],
-        ["https://go.screenpal.com/watch/cOfO68nOkoR", "Congruence Through Transformations"],
-        ["https://go.screenpal.com/watch/cOfOXjnOkDt", "Dilations: Orientation and Congruence"],
-        ["https://go.screenpal.com/watch/cOfOX2nOkDE", "Rotations: Orientation and Congruence"],
-        ["https://go.screenpal.com/watch/cOfOXwnOkbA", "Reflections: Orientation and Congruence"],
-        ["https://go.screenpal.com/watch/cOfOX3nOkb2", "Translations: Orientation and Congruence"]
+        ["./lesson-videos/cOfO6KnOkoC", "Orientation: What Does It Mean?"],
+        ["./lesson-videos/cOfO68nOkoR", "Congruence Through Transformations"],
+        ["./lesson-videos/cOfOXjnOkDt", "Dilations: Orientation and Congruence"],
+        ["./lesson-videos/cOfOX2nOkDE", "Rotations: Orientation and Congruence"],
+        ["./lesson-videos/cOfOXwnOkbA", "Reflections: Orientation and Congruence"],
+        ["./lesson-videos/cOfOX3nOkb2", "Translations: Orientation and Congruence"]
       ]
     },
     "8.10B": {
@@ -1039,7 +1037,7 @@
       description: "Sort each transformation by the evidence it leaves behind, including its algebraic rule. Congruence is preserved only when size and shape stay the same.",
       summary: "You classified transformations by checking what happens to size and shape. Translations, rotations, and reflections are rigid transformations, so they preserve congruence. A dilation keeps the shape but changes the size when the scale factor is not 1. Use side lengths and angle measures as evidence instead of judging only by how a figure looks.",
       videos: [
-        ["https://go.screenpal.com/watch/cOfO68nOkoR", "Congruence Through Transformations"]
+        ["./lesson-videos/cOfO68nOkoR", "Congruence Through Transformations"]
       ]
     },
     "8.10C": {
@@ -1047,14 +1045,14 @@
       description: "Press Play to observe a transformation, then identify the exact movement and its algebraic rule. The final exemplars reverse the thinking by giving you the rule first.",
       summary: "You connected visible transformations to their algebraic rules. Translations add constants to coordinates, reflections change the sign of one coordinate, rotations swap and change coordinate signs in predictable ways, and dilations multiply both coordinates by the same scale factor. You also worked backward from a rule to name the exact transformation. Use corresponding points and the origin as evidence whenever a diagram is difficult to interpret.",
       videos: [
-        ["https://go.screenpal.com/watch/cOfOlYnOkYh", "Clockwise and Counterclockwise Vocabulary"],
-        ["https://go.screenpal.com/watch/cOfthunOpmB", "Rotation Rules"],
-        ["https://go.screenpal.com/watch/cOfOlonOkqU", "Translation Rules"],
-        ["https://go.screenpal.com/watch/cOfUfhnOJ6F", "Reflection Rules"],
-        ["https://go.screenpal.com/watch/cOfUhunOJbD", "Identifying Dilation Problems"],
-        ["https://go.screenpal.com/watch/cOfUhlnOJo8", "Translation Problem Solving"],
-        ["https://go.screenpal.com/watch/cOfUhNnOJqz", "Reflection Problem Solving"],
-        ["https://go.screenpal.com/watch/cOfUhJnOJqe", "Rotation Problem Solving"]
+        ["./lesson-videos/cOfOlYnOkYh", "Clockwise and Counterclockwise Vocabulary"],
+        ["./lesson-videos/cOfthunOpmB", "Rotation Rules"],
+        ["./lesson-videos/cOfOlonOkqU", "Translation Rules"],
+        ["./lesson-videos/cOfUfhnOJ6F", "Reflection Rules"],
+        ["./lesson-videos/cOfUhunOJbD", "Identifying Dilation Problems"],
+        ["./lesson-videos/cOfUhlnOJo8", "Translation Problem Solving"],
+        ["./lesson-videos/cOfUhNnOJqz", "Reflection Problem Solving"],
+        ["./lesson-videos/cOfUhJnOJqe", "Rotation Problem Solving"]
       ]
     },
     "8.10D": {
@@ -1062,7 +1060,7 @@
       description: "Compare two dilated figures centered at the origin. Drag the correct factor into the perimeter and area targets, or tap a factor and then tap a target.",
       summary: "You compared the perimeter and area of four dilated figures. If the scale factor is k, every length and the perimeter change by a factor of k. Area changes by a factor of k² because two dimensions are being scaled. This relationship works for enlargements and reductions, including fractional scale factors.",
       videos: [
-        ["https://go.screenpal.com/watch/cOfOlQnOkqo", "Area and Perimeter After a Dilation"]
+        ["./lesson-videos/cOfOlQnOkqo", "Area and Perimeter After a Dilation"]
       ]
     }
   };

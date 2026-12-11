@@ -36,6 +36,20 @@ test('preview enrolls one email and browser, gates assets, expires and records o
  assert.equal(await allowed.text(),'/app.js');
  assert.match(allowed.headers.get('Cache-Control'),/no-store/);
  assert.equal((await asset(first,time+3600000)).status,403);
+ const videoPath='/preview/lesson-videos/cTe3f2niYMB.mp4';
+ const bytes=new Uint8Array([1,2,3,4,5,6]);
+ env.LESSON_VIDEOS={
+  head:async key=>{assert.equal(key,'word-wall/cTe3f2niYMB.mp4');return {size:bytes.length,etag:'video'};},
+  get:async (key,{range})=>{assert.equal(key,'word-wall/cTe3f2niYMB.mp4');return {size:bytes.length,httpEtag:'"video"',body:bytes.slice(range.offset,range.offset+range.length)};}
+ };
+ const video=(id,now)=>previewAsset(videoPath,new Request(origin+videoPath,{headers:{Cookie:id,Range:'bytes=2-4'}}),env,now);
+ assert.equal((await video(second,time)).status,403);
+ assert.equal((await video(first,time+3600000)).status,403);
+ const clip=await video(first,time);
+ assert.equal(clip.status,206);
+ assert.equal(clip.headers.get('Content-Range'),'bytes 2-4/6');
+ assert.deepEqual(new Uint8Array(await clip.arrayBuffer()),bytes.slice(2,5));
+
  assert.equal((await post('feedback',first,JSON.stringify({answers:[['q0','The price is outside my budget'],['q0','The price is outside my budget'],['q0','Unsupported option'],['other0','Private words']]}))).status,200);
  assert.equal((await asset(first,time)).status,403);
  assert.equal((await post('help',first,new URLSearchParams({email:'teacher@example.com',message:'Please help.'}))).status,200);

@@ -3,32 +3,32 @@
   if (!group) return;
 
   // 8.7A anchor-chart videos mapped to the exact visible play buttons.
-  const coneVideo = "https://go.screenpal.com/watch/cOew1cnTx88";
-  const coneHeightVideo = "https://go.screenpal.com/watch/cOewhtnTxM2";
-  const coneRadiusVideo = "https://go.screenpal.com/watch/cOewhonTxsX";
-  const sphereVideo = "https://go.screenpal.com/watch/cOew12nTx9k";
-  const cylinderVideo = "https://go.screenpal.com/watch/cOew1UnTxSk";
+  const coneVideo = "./lesson-videos/cOew1cnTx88";
+  const coneHeightVideo = "./lesson-videos/cOewhtnTxM2";
+  const coneRadiusVideo = "./lesson-videos/cOewhonTxsX";
+  const sphereVideo = "./lesson-videos/cOew12nTx9k";
+  const cylinderVideo = "./lesson-videos/cOew1UnTxSk";
 
   // 8.7B links verified against the actual ScreenPal page metadata.
-  const totalSurfaceArea = "https://go.screenpal.com/watch/cOewrnnTaAP";
-  const surfaceHeight = "https://go.screenpal.com/watch/cOewrQnTaBR";
-  const perimeterBase = "https://go.screenpal.com/watch/cOewr3nTakp";
-  const areaBase = "https://go.screenpal.com/watch/cOewrgnTaCG";
-  const radiusOverview = "https://go.screenpal.com/watch/cOewhonTxsX";
-  const cylinderLsa = "https://go.screenpal.com/watch/cOfVnZnTzQX";
-  const cylinderTsa = "https://go.screenpal.com/watch/cOfVnMnTzI1";
-  const rectangularPrismTsa = "https://go.screenpal.com/watch/cOfVeFnTzDX";
-  const triangularPrismTsa = "https://go.screenpal.com/watch/cOew36nTaGS";
-  const rectangularPrismLsa = "https://go.screenpal.com/watch/cOfVeMnTzqP";
-  const triangularPrismLsa = "https://go.screenpal.com/watch/cOewr9nTaE7";
-  const surfaceAreaOverview = "https://go.screenpal.com/watch/cOew14nTxWx";
+  const totalSurfaceArea = "./lesson-videos/cOewrnnTaAP";
+  const surfaceHeight = "./lesson-videos/cOewrQnTaBR";
+  const perimeterBase = "./lesson-videos/cOewr3nTakp";
+  const areaBase = "./lesson-videos/cOewrgnTaCG";
+  const radiusOverview = "./lesson-videos/cOewhonTxsX";
+  const cylinderLsa = "./lesson-videos/cOfVnZnTzQX";
+  const cylinderTsa = "./lesson-videos/cOfVnMnTzI1";
+  const rectangularPrismTsa = "./lesson-videos/cOfVeFnTzDX";
+  const triangularPrismTsa = "./lesson-videos/cOew36nTaGS";
+  const rectangularPrismLsa = "./lesson-videos/cOfVeMnTzqP";
+  const triangularPrismLsa = "./lesson-videos/cOewr9nTaE7";
+  const surfaceAreaOverview = "./lesson-videos/cOew14nTxWx";
 
   // 8.7C links verified against ScreenPal metadata.
-  const converse = "https://go.screenpal.com/watch/cOfebZnT5SF";
-  const missingSideLengths = "https://go.screenpal.com/watch/cOfeDgnT5NR";
-  const missingLeg = "https://go.screenpal.com/watch/cOfeDPnT59i";
+  const converse = "./lesson-videos/cOfebZnT5SF";
+  const missingSideLengths = "./lesson-videos/cOfeDgnT5NR";
+  const missingLeg = "./lesson-videos/cOfeDPnT59i";
 
-  const distance = "https://go.screenpal.com/watch/cOfebynT5WY";
+  const distance = "./lesson-videos/cOfebynT5WY";
 
   group.entryPageIndex = 0;
   group.pages = [
@@ -76,12 +76,12 @@
       standard: "8.7A",
       resource: "Calculator tips",
       videos: [
-        { title: "Using the Numeric Solver", url: "https://go.screenpal.com/watch/cOffhKnTEGk" },
-        { title: "Using π and Exponents", url: "https://go.screenpal.com/watch/cOff1enTEGS" }
+        { title: "Using the Numeric Solver", url: "./lesson-videos/cOffhKnTEGk" },
+        { title: "Using π and Exponents", url: "./lesson-videos/cOff1enTEGS" }
       ],
       videoHotspots: [
-        { title: "Using the Numeric Solver", url: "https://go.screenpal.com/watch/cOffhKnTEGk", left: 42.2, top: 23.5, width: 6.8, height: 11.0 },
-        { title: "Using π and Exponents", url: "https://go.screenpal.com/watch/cOff1enTEGS", left: 90.2, top: 23.5, width: 6.8, height: 11.0 }
+        { title: "Using the Numeric Solver", url: "./lesson-videos/cOffhKnTEGk", left: 42.2, top: 23.5, width: 6.8, height: 11.0 },
+        { title: "Using π and Exponents", url: "./lesson-videos/cOff1enTEGS", left: 90.2, top: 23.5, width: 6.8, height: 11.0 }
       ]
     },
     {
@@ -128,12 +128,12 @@
       standard: "8.7B",
       resource: "Calculator tips",
       videos: [
-        { title: "Using π and Exponents", url: "https://go.screenpal.com/watch/cOff1enTEGS" },
-        { title: "Solving for Missing Values", url: "https://go.screenpal.com/watch/cOff1tnTEHV" }
+        { title: "Using π and Exponents", url: "./lesson-videos/cOff1enTEGS" },
+        { title: "Solving for Missing Values", url: "./lesson-videos/cOff1tnTEHV" }
       ],
       videoHotspots: [
-        { title: "Using π and Exponents", url: "https://go.screenpal.com/watch/cOff1enTEGS", left: 3.0, top: 21.5, width: 45.0, height: 14.0 },
-        { title: "Solving for Missing Values", url: "https://go.screenpal.com/watch/cOff1tnTEHV", left: 52.0, top: 21.5, width: 45.0, height: 14.0 }
+        { title: "Using π and Exponents", url: "./lesson-videos/cOff1enTEGS", left: 3.0, top: 21.5, width: 45.0, height: 14.0 },
+        { title: "Solving for Missing Values", url: "./lesson-videos/cOff1tnTEHV", left: 52.0, top: 21.5, width: 45.0, height: 14.0 }
       ]
     },
     {
@@ -164,10 +164,10 @@
       standard: "8.7C",
       resource: "Calculator tips",
       videos: [
-        { title: "Using Numeric Solver to Find Missing Side Length of Right Triangle", url: "https://go.screenpal.com/watch/cOff14nTEHq" }
+        { title: "Using Numeric Solver to Find Missing Side Length of Right Triangle", url: "./lesson-videos/cOff14nTEHq" }
       ],
       videoHotspots: [
-        { title: "Using Numeric Solver to Find Missing Side Length of Right Triangle", url: "https://go.screenpal.com/watch/cOff14nTEHq", left: 40.0, top: 22.0, width: 20.0, height: 74.0 }
+        { title: "Using Numeric Solver to Find Missing Side Length of Right Triangle", url: "./lesson-videos/cOff14nTEHq", left: 40.0, top: 22.0, width: 20.0, height: 74.0 }
       ]
     },
     {

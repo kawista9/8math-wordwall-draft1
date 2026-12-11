@@ -5,35 +5,35 @@
   group.entryPageIndex = 0;
 
   const v = {
-    aWatchFirst: { title: "Watch Me First", url: "https://go.screenpal.com/watch/cOfIcVnOer1" },
-    aVariable: { title: "Variable Term", url: "https://go.screenpal.com/watch/cOflb6nOn5D" },
-    aConstant: { title: "Constant", url: "https://go.screenpal.com/watch/cOflb0nOnEE" },
-    aAtMost: { title: "At Most / Less Than or Equal To", url: "https://go.screenpal.com/watch/cOflb8nOnH7" },
-    aLess: { title: "Less Than", url: "https://go.screenpal.com/watch/cOflb7nOnH0" },
-    aEqual: { title: "Equal To", url: "https://go.screenpal.com/watch/cOflbvnOnGv" },
-    aGreater: { title: "Greater Than", url: "https://go.screenpal.com/watch/cOflFinOnJB" },
-    aAtLeast: { title: "At Least / Greater Than or Equal To", url: "https://go.screenpal.com/watch/cOflF2nOnd2" },
-    aSetup: { title: "Basic Equation/Inequality Set-Up", url: "https://go.screenpal.com/watch/cOflF0nOnK6" },
+    aWatchFirst: { title: "Watch Me First", url: "./lesson-videos/cOfIcVnOer1" },
+    aVariable: { title: "Variable Term", url: "./lesson-videos/cOflb6nOn5D" },
+    aConstant: { title: "Constant", url: "./lesson-videos/cOflb0nOnEE" },
+    aAtMost: { title: "At Most / Less Than or Equal To", url: "./lesson-videos/cOflb8nOnH7" },
+    aLess: { title: "Less Than", url: "./lesson-videos/cOflb7nOnH0" },
+    aEqual: { title: "Equal To", url: "./lesson-videos/cOflbvnOnGv" },
+    aGreater: { title: "Greater Than", url: "./lesson-videos/cOflFinOnJB" },
+    aAtLeast: { title: "At Least / Greater Than or Equal To", url: "./lesson-videos/cOflF2nOnd2" },
+    aSetup: { title: "Basic Equation/Inequality Set-Up", url: "./lesson-videos/cOflF0nOnK6" },
 
-    bGym: { title: "Writing Inequalities for Gym Membership Costs", url: "https://go.screenpal.com/watch/cOflFwnOnK5" },
-    bFundraiser: { title: "Writing Equations from Real-World Situations", url: "https://go.screenpal.com/watch/cOflF5nOn7H" },
-    bVerbal: { title: "Writing Equations from Real World Situations", url: "https://go.screenpal.com/watch/cOflFBnOn7D" },
-    bBabysitter: { title: "Writing Inequalities for Babysitter Earnings", url: "https://go.screenpal.com/watch/cOflF4nOnK9" },
-    bRectangle: { title: "Writing Equations from Real World Situations", url: "https://go.screenpal.com/watch/cOflFsnOnsJ" },
+    bGym: { title: "Writing Inequalities for Gym Membership Costs", url: "./lesson-videos/cOflFwnOnK5" },
+    bFundraiser: { title: "Writing Equations from Real-World Situations", url: "./lesson-videos/cOflF5nOn7H" },
+    bVerbal: { title: "Writing Equations from Real World Situations", url: "./lesson-videos/cOflFBnOn7D" },
+    bBabysitter: { title: "Writing Inequalities for Babysitter Earnings", url: "./lesson-videos/cOflF4nOnK9" },
+    bRectangle: { title: "Writing Equations from Real World Situations", url: "./lesson-videos/cOflFsnOnsJ" },
 
-    cTiles: { title: "Modeling Equations", url: "https://go.screenpal.com/watch/cOflF8nOnMX" },
-    cVariables: { title: "Understanding Inverse Operations", url: "https://go.screenpal.com/watch/cOflF9nOnMF" },
-    cSolve: { title: "Solving Equations: Using Inverse Operations", url: "https://go.screenpal.com/watch/cOflqonOnLP" },
-    cCalculator: { title: "How to Use Your Calculator to Solve Systems of Equations", url: "https://go.screenpal.com/watch/cOfIcQnOerJ" },
+    cTiles: { title: "Modeling Equations", url: "./lesson-videos/cOflF8nOnMX" },
+    cVariables: { title: "Understanding Inverse Operations", url: "./lesson-videos/cOflF9nOnMF" },
+    cSolve: { title: "Solving Equations: Using Inverse Operations", url: "./lesson-videos/cOflqonOnLP" },
+    cCalculator: { title: "How to Use Your Calculator to Solve Systems of Equations", url: "./lesson-videos/cOfIcQnOerJ" },
 
-    dInteriorExterior: { title: "Exterior Angle Relationships from Triangles", url: "https://go.screenpal.com/watch/cOfl0GnOeqY" },
-    dOverview: { title: "Understanding Parallel Lines and Transversals", url: "https://go.screenpal.com/watch/cOflqqnOnNt" },
-    dCorresponding: { title: "Corresponding Angles in Parallel Lines and Transversals", url: "https://go.screenpal.com/watch/cOflq3nOnNa" },
-    dPairs: { title: "Angle Pairs and Parallel Lines", url: "https://go.screenpal.com/watch/cOflqwnOn8F" },
-    dCalculatorFirst: { title: "Using a Calculator to Find Angle Measures", url: "https://go.screenpal.com/watch/cOfbbZnOq23" },
-    dCalculatorSecond: { title: "Solving for X and Angle Measures in Parallel Lines", url: "https://go.screenpal.com/watch/cOfbbMnOqFk" },
+    dInteriorExterior: { title: "Exterior Angle Relationships from Triangles", url: "./lesson-videos/cOfl0GnOeqY" },
+    dOverview: { title: "Understanding Parallel Lines and Transversals", url: "./lesson-videos/cOflqqnOnNt" },
+    dCorresponding: { title: "Corresponding Angles in Parallel Lines and Transversals", url: "./lesson-videos/cOflq3nOnNa" },
+    dPairs: { title: "Angle Pairs and Parallel Lines", url: "./lesson-videos/cOflqwnOn8F" },
+    dCalculatorFirst: { title: "Using a Calculator to Find Angle Measures", url: "./lesson-videos/cOfbbZnOq23" },
+    dCalculatorSecond: { title: "Solving for X and Angle Measures in Parallel Lines", url: "./lesson-videos/cOfbbMnOqFk" },
 
-    system: { title: "Graphing Equations and Finding Solutions", url: "https://go.screenpal.com/watch/cOfl0LnOeYr" }
+    system: { title: "Graphing Equations and Finding Solutions", url: "./lesson-videos/cOfl0LnOeYr" }
   };
 
   const videos = (...items) => items;
