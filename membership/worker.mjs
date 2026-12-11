@@ -247,7 +247,7 @@ export default {
    response.headers.set('X-Content-Type-Options','nosniff');
    if(response.headers.get('Content-Type')?.includes('text/html')) {
     if(req.method==='GET' && response.ok && user!==env.OWNER_USER_ID)countPageView(req,env,ctx);
-    return new HTMLRewriter().on('head',{element(el){el.append('<script src="/membership-client.js" defer></script><script src="/live-badge.js?v=20261014-center-pulse" defer></script>',{html:true});}}).on('body',{element(el){el.append('<footer style="padding:24px;text-align:center"><a href="/privacy" style="color:inherit">Privacy Policy</a> · <a href="/terms" style="color:inherit">Terms of Service</a></footer>',{html:true});}}).on('.header-actions',{element(el){el.prepend('<a href="/live" style="color:inherit;margin-right:12px">Live &amp; past tutorials</a><a href="/account" style="color:inherit;margin-right:12px">My account</a>',{html:true});}}).transform(response);
+    return new HTMLRewriter().on('head',{element(el){el.append('<script src="/membership-client.js?v=lesson-session-1" defer></script><script src="/live-badge.js?v=20261014-center-pulse" defer></script>',{html:true});}}).on('body',{element(el){el.append('<footer style="padding:24px;text-align:center"><a href="/privacy" style="color:inherit">Privacy Policy</a> · <a href="/terms" style="color:inherit">Terms of Service</a></footer>',{html:true});}}).on('.header-actions',{element(el){el.prepend('<a href="/live" style="color:inherit;margin-right:12px">Live &amp; past tutorials</a><a href="/account" style="color:inherit;margin-right:12px">My account</a>',{html:true});}}).transform(response);
    }
    return response;
   } catch(error) {

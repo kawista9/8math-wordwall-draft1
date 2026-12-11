@@ -59,7 +59,8 @@
   const search = $("#standardSearch");
   const lessonImage = $("#lessonImage");
   const videoDialog = $("#videoDialog");
-  const videoFrame = $("#videoFrame");
+  const lessonVideo = $("#lessonVideo");
+  const lessonVideoError = $("#lessonVideoError");
   const videoDialogShell = $("#videoDialogShell");
   const lessonViewer = $("#lessonViewer");
   const transformLab = $("#transformLab");
@@ -505,12 +506,15 @@
 
   function openVideo(video) {
     $("#videoTitle").textContent = video.title;
-    videoFrame.src = video.url;
+    lessonVideoError.hidden = true;
+    lessonVideo.src = video.url + ".mp4";
     videoDialog.showModal();
   }
 
   function closeVideo() {
-    videoFrame.src = "about:blank";
+    lessonVideo.pause();
+    lessonVideo.removeAttribute("src");
+    lessonVideo.load();
     videoDialogShell.classList.remove("is-expanded");
     videoDialog.close();
     $("#expandVideo span").textContent = "Expand";
@@ -6995,6 +6999,9 @@
     labRuntime.data = null;
     renderStandardsLab(state.labStandard, true);
     setLabFeedback("Lab reset. Begin again when you are ready.");
+  });
+  lessonVideo.addEventListener("error", () => {
+    if (videoDialog.open && lessonVideo.hasAttribute("src")) lessonVideoError.hidden = false;
   });
   $("#closeVideo").addEventListener("click", closeVideo);
   $("#expandVideo").addEventListener("click", () => {

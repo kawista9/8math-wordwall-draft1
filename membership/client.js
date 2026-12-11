@@ -1,4 +1,19 @@
 (async()=>{
+ async function loadMembership(){
+  const config=await (await fetch('/api/config')).json();
+  if(!config.configured)return {config,clerk:null};
+  const domain=atob(config.publishableKey.split('_')[2]).replace(/\$$/,'');
+  async function script(src,key){await new Promise((resolve,reject)=>{const el=document.createElement('script');el.src=src;el.crossOrigin='anonymous';if(key)el.dataset.clerkPublishableKey=key;el.onload=resolve;el.onerror=reject;document.head.append(el);});}
+  await script(`https://${domain}/npm/@clerk/ui@1/dist/ui.browser.js`);
+  await script(`https://${domain}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`,config.publishableKey);
+  await window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}});
+  return {config,clerk:window.Clerk};
+ }
+ if(!document.getElementById('auth')){
+  // Clerk refreshes the same-origin session cookie while learners use the wall.
+  try{await loadMembership();}catch(error){console.error('Could not initialize Word Wall sign-in',error.name);}
+  return;
+ }
  const message=document.getElementById('message');
  const show=text=>{if(message)message.textContent=text;};
  let selectedRole=null,refreshRoleStatus=null;
@@ -22,15 +37,8 @@
  document.getElementById('change-role').onclick=()=>{selectedRole=null;try{sessionStorage.removeItem('word-wall-role');}catch{}location.assign('/account');};
  applyRole();
  try {
-  const config=await (await fetch('/api/config')).json();
-  if(!config.configured){show('Membership setup is in progress. Registration will open once setup is complete.');return;}
-  const domain=atob(config.publishableKey.split('_')[2]).replace(/\$$/,'');
-  async function script(src,key){await new Promise((resolve,reject)=>{const el=document.createElement('script');el.src=src;el.crossOrigin='anonymous';if(key)el.dataset.clerkPublishableKey=key;el.onload=resolve;el.onerror=reject;document.head.append(el);});}
-  await script(`https://${domain}/npm/@clerk/ui@1/dist/ui.browser.js`);
-  await script(`https://${domain}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`,config.publishableKey);
-  await window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}});
-  if(!document.getElementById('auth'))return;
-  const clerk=window.Clerk;
+  const {clerk,config}=await loadMembership();
+  if(!clerk){show('Membership setup is in progress. Registration will open once setup is complete.');return;}
   // Retain a class invitation through sign-in, without trusting it as an entitlement.
   const params=new URLSearchParams(location.search),joinCode=params.get('join');
   const returnTo=joinCode?`/account?join=${encodeURIComponent(joinCode)}`:selectedRole==='class'?'/account?mode=class':selectedRole==='login'?'/account?mode=login':'/account';

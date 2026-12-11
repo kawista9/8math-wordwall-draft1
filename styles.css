@@ -243,8 +243,10 @@ h1 { margin-bottom: .5rem; font-size: clamp(2rem, 4vw, 4rem); line-height: .96; 
 .dialog-button, .close-button { border: 1px solid rgba(255,255,255,.24); background: rgba(255,255,255,.1); color: white; cursor: pointer; }
 .dialog-button { padding: .55rem .75rem; border-radius: 10px; }
 .close-button { width: 42px; height: 42px; border-radius: 50%; font-size: 1.7rem; line-height: 1; }
-.video-frame-wrap { aspect-ratio: 16/9; background: black; }
-.video-frame-wrap iframe { display: block; width: 100%; height: 100%; border: 0; }
+.video-frame-wrap { position: relative; aspect-ratio: 16/9; background: black; }
+.video-frame-wrap video { display: block; width: 100%; height: 100%; }
+.lesson-video-error { position: absolute; inset: 0; margin: 0; padding: 1.25rem; color: white; background: black; }
+.lesson-video-error a { color: inherit; text-decoration: underline; }
 
 .help-dialog { width: min(520px, 90vw); padding: 1.5rem; border: 2px solid var(--ink); border-radius: 20px; box-shadow: 8px 9px 0 var(--ink); }
 .help-dialog::backdrop { background: rgba(18,18,28,.5); }
