@@ -7000,6 +7000,7 @@
     renderStandardsLab(state.labStandard, true);
     setLabFeedback("Lab reset. Begin again when you are ready.");
   });
+  lessonVideo.addEventListener("contextmenu", event => event.preventDefault());
   lessonVideo.addEventListener("error", () => {
     if (videoDialog.open && lessonVideo.hasAttribute("src")) lessonVideoError.hidden = false;
   });

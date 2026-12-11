@@ -30,7 +30,7 @@ export async function serveLessonVideo(request, bucket) {
 
   const key = `word-wall/${id}.mp4`;
   if (!isMedia) {
-    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Math lesson video</title><style>html,body{height:100%;margin:0;background:#000}video{width:100%;height:100%;display:block}</style></head><body><video src="${id}.mp4" controls autoplay playsinline preload="metadata" aria-label="Math lesson video"></video></body></html>`;
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Math lesson video</title><style>html,body{height:100%;margin:0;background:#000}video{width:100%;height:100%;display:block}</style></head><body><video src="${id}.mp4" controls controlslist="nodownload" autoplay playsinline preload="metadata" aria-label="Math lesson video"></video></body></html>`;
     return new Response(request.method === "HEAD" ? null : html, {
       headers: {
         ...responseHeaders,
