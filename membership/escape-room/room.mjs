@@ -1,11 +1,11 @@
-import { animals, stops, prizes } from './config.mjs';
+import { animals, stops, prizes } from './public/config.mjs';
 
 export function initialRoom() {
  return {phase:'lobby', round:0, players:[], hands:[], awards:[]};
 }
 
 export function roomResponse(state, request, authorized) {
- const {action, token, name, email, avatar, step, playerId, prize} = request;
+ const {action, token, name, email, avatar, step, playerId, prize, newsletterOptIn} = request;
  const player = state.players.find(person => person.token === token);
  const deny = (error, status=400) => ({status, body:{error}});
  const ok = body => ({status:200, body});
@@ -16,7 +16,7 @@ export function roomResponse(state, request, authorized) {
   const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
   if (!cleanName || cleanName.length>70 || cleanEmail.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || !Number.isInteger(avatar) || !animals[avatar]) return deny('Enter a name, valid email, and an animal.');
   if (state.players.some(person => person.email === cleanEmail)) return deny('That email is registered. Reopen this room in your original browser.',409);
-  const person={id:crypto.randomUUID(),token:crypto.randomUUID(),name:cleanName,email:cleanEmail,avatar,step:0,won:false};
+  const person={id:crypto.randomUUID(),token:crypto.randomUUID(),name:cleanName,email:cleanEmail,avatar,step:0,won:false,newsletterOptIn:newsletterOptIn===true,newsletterPrompted:true};
   state.players.push(person);
   return ok({token:person.token});
  }
@@ -24,8 +24,8 @@ export function roomResponse(state, request, authorized) {
   const response={phase:state.phase,round:state.round,count:state.players.length};
   if(player) response.me={name:player.name,avatar:player.avatar,step:player.step,won:player.won,hand:state.hands.some(hand=>hand.id===player.id)};
   if(authorized) {
-   response.players=state.players.map(({id,name,email,avatar,step,won})=>
-    action==='projection'?{name,avatar,step}:{id,name,email,avatar,step,won});
+   response.players=state.players.map(({id,name,email,avatar,step,won,newsletterOptIn,newsletterPrompted})=>
+    action==='projection'?{name,avatar,step}:{id,name,email,avatar,step,won,newsletterOptIn,newsletterPrompted});
    if(action==='projection') return ok(response);
    response.hands=state.hands;
    response.awards=state.awards;
