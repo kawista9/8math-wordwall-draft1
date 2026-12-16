@@ -87,7 +87,7 @@ function render() {
  if(isHost){renderHost();return;}
  if(!room?.me){
   draw(`<section class="panel"><h2>Join the workshop</h2><p class="subtle">Use a sample name and email, then choose your animal.</p>
-  <form id="join"><div class="form-fields"><label>Name<input name="name" autocomplete="name" maxlength="70" required></label><label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label></div><label class="newsletter-consent"><input type="checkbox" name="newsletter" value="yes"><span>Yes, send me the weekly Your Digital Learning Wall newsletter. I can unsubscribe anytime.</span></label><p class="subtle privacy-note">Your email is shared with the event host for registration and will not appear on the projected game board.</p>
+  <form id="join"><div class="form-fields"><label>Name<input name="name" autocomplete="name" maxlength="70" required></label><label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label></div><label class="newsletter-consent"><input type="checkbox" name="newsletter" value="yes"><span>Yes, include me on the weekly Your Digital Learning Wall newsletter list.</span></label><p class="subtle privacy-note">Your email is shared with the event host for registration and will not appear on the projected game board.</p>
   <h3 style="margin-top:1rem">Choose your animal</h3><div class="animals">${animals.map(([name],index)=>`<button type="button" class="animal-choice" data-animal="${index}" aria-pressed="${index===chosenAnimal}">${avatar(index)}${name}</button>`).join('')}</div>
   <button type="submit" class="btn gold">Enter the lobby</button></form></section><section class="panel"><h2>Explore the pathway</h2>${board(-1)}</section>`,'register');
   return;
