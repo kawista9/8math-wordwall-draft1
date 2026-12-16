@@ -1,6 +1,6 @@
 import {serveLessonVideo} from './lesson-videos.mjs';
 import {handleRequest as escapeRoomRequest,initialRoom as initialEscapeRoom} from './escape-room/room.mjs';
-import {addPreviewCookie,previewAPI,previewAsset,previewRecords} from './preview-access.mjs';
+import {addPreviewCookie,previewAPI,previewAsset,previewRecords,newsletterContacts,saveEscapeRoomContact} from './preview-access.mjs';
 import {entryHead,entryDialog} from './preview-entry.mjs';
 import { verifyToken } from '@clerk/backend';
 import Stripe from 'stripe';
@@ -108,7 +108,9 @@ export default {
     const hostView=payload.view==='host'||payload.view==='project';
     const hostAction=['start','pause','resume','correct','incorrect','award','reset','projection'].includes(payload.action);
     if(hostView||hostAction){if(!sameOrigin(req,env.SITE_URL))return json({error:'Invalid request origin.'},403);const hostUser=await identity(req,env);if(!env.OWNER_USER_ID||hostUser!==env.OWNER_USER_ID)return json({error:'Sign in with the site owner account to use host controls.'},403);headers.set('X-Escape-Host','1');}
-    return env.ESCAPE_ROOM.get(env.ESCAPE_ROOM.idFromName('teacher-escape-room')).fetch(new Request(req,{headers}));
+    const liveRoom=await env.ESCAPE_ROOM.get(env.ESCAPE_ROOM.idFromName('teacher-escape-room')).fetch(new Request(req,{headers}));
+    if(payload.action==='join'&&liveRoom.ok)await saveEscapeRoomContact(env.DB,{email:payload.email,name:payload.name,newsletterOptIn:payload.newsletterOptIn===true});
+    return liveRoom;
    }
    if(path==='/escape-room')return Response.redirect(env.SITE_URL+'/escape-room/',308);
    const videoFile=path.startsWith('/escape-room/media/')?path.slice('/escape-room/media/'.length):'';
@@ -175,6 +177,10 @@ export default {
    if(path.startsWith('/api/')) {
     if(req.method!=='POST') return json({error:'Method not allowed'},405);
     if(!sameOrigin(req,env.SITE_URL)) return json({error:'Invalid request origin'},403);
+    if(path==='/api/dashboard/newsletter-contacts'){
+     if(!env.OWNER_USER_ID || user!==env.OWNER_USER_ID)return json({error:'Owner access required.'},403);
+     return json(await newsletterContacts(env.DB));
+    }
     if(path==='/api/dashboard/previews'){
      if(!env.OWNER_USER_ID || user!==env.OWNER_USER_ID)return json({error:'Owner access required.'},403);
      return json(await previewRecords(env.DB));
