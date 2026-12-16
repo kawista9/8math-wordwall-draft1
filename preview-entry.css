@@ -12,3 +12,5 @@
 .preview-entry input,.preview-entry textarea{display:block;width:100%;font:inherit;background:white;color:#271d2b;border:1px solid #bc8aa3;border-radius:7px;padding:.45rem}
 .preview-entry [hidden]{display:none!important}
 .preview-reopen{position:fixed;z-index:38;bottom:12px;right:12px}
+
+.preview-entry .newsletter-consent{display:flex;align-items:flex-start;gap:.55rem;line-height:1.4}.preview-entry .newsletter-consent input{display:block;width:1.1rem;min-width:1.1rem;padding:0;margin:.25rem 0 0;accent-color:#69375f}.preview-entry .newsletter-consent span{display:block}
