@@ -78,7 +78,18 @@ async function customerFor(user,env,stripe) {
  return row.customer_id;
 }
 function configured(env) { return ['DB','SITE_URL','CLERK_PUBLISHABLE_KEY','CLERK_ISSUER','CLERK_JWT_KEY','STRIPE_SECRET_KEY','STRIPE_PUBLISHABLE_KEY','STRIPE_INDIVIDUAL_PRICE_ID','STRIPE_TEACHER_PRICE_ID','STRIPE_TEACHER_INTRO_PRICE_ID','STRIPE_WEBHOOK_SECRET'].every(k=>!!env[k]); }
-export class EscapeRoomRoom {\n constructor(ctx,env){this.ctx=ctx;this.env=env;}\n fetch(request){return escapeRoomRequest(request,null,(update,write)=>this.ctx.storage.transaction(async tx=>{const state=(await tx.get('room'))??initialEscapeRoom();const result=update(state);if(write&&result.status===200)await tx.put('room',state);return result;}));}\n}\nexport default {
+export class EscapeRoomRoom {
+ constructor(ctx,env){this.ctx=ctx;this.env=env;}
+ fetch(request){
+  return escapeRoomRequest(request,null,(update,write)=>this.ctx.storage.transaction(async tx=>{
+   const state=(await tx.get('room'))??initialEscapeRoom();
+   const result=update(state);
+   if(write&&result.status===200)await tx.put('room',state);
+   return result;
+  }));
+ }
+}
+export default {
  async scheduled(event,env,ctx) {
   ctx.waitUntil(refreshYoutube(env).catch(error=>console.error('Scheduled YouTube check failed',error.name)));
  },
@@ -96,8 +107,8 @@ export class EscapeRoomRoom {\n constructor(ctx,env){this.ctx=ctx;this.env=env;}
     return env.ESCAPE_ROOM.get(env.ESCAPE_ROOM.idFromName('teacher-escape-room')).fetch(new Request(req,{headers}));
    }
    if(path==='/escape-room')return Response.redirect(env.SITE_URL+'/escape-room/',308);
-   const videoMatch=/^\\/escape-room\\/media\\/(0[1-8])\\.mp4$/.exec(path);
-   if(videoMatch&&['GET','HEAD'].includes(req.method))return escapeRoomAsset(req,env,videoMatch[1]+'.mp4','video/mp4');
+   const videoFile=path.startsWith('/escape-room/media/')?path.slice('/escape-room/media/'.length):'';
+   if(['01.mp4','02.mp4','03.mp4','04.mp4','05.mp4','06.mp4','07.mp4','08.mp4'].includes(videoFile)&&['GET','HEAD'].includes(req.method))return escapeRoomAsset(req,env,videoFile,'video/mp4');
    if(path==='/escape-room/treasure-islands.webp'&&['GET','HEAD'].includes(req.method))return escapeRoomAsset(req,env,'treasure-islands.webp','image/webp');
    if(path.startsWith('/escape-room/')){if(!['GET','HEAD'].includes(req.method))return json({error:'Method not allowed.'},405);const asset=await env.ASSETS.fetch(req);const response=new Response(asset.body,asset);response.headers.set('Cache-Control','public, max-age=300');response.headers.set('X-Content-Type-Options','nosniff');return response;}
    if (['/assets/guides/teacher-guide.pdf','/assets/guides/learner-guide.pdf'].includes(path) && ['GET','HEAD'].includes(req.method)) {
