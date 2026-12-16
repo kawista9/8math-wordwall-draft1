@@ -10,6 +10,7 @@ export const entryDialog = `<dialog class="preview-entry" id="visitor-preview">
  </div>
  <form id="preview-start" action="/api/preview/start" method="post" hidden>
   <label>Email address<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+  <label class="newsletter-consent"><input type="checkbox" name="newsletter" value="yes"><span>Yes, send me the weekly Your Digital Learning Wall newsletter. I can unsubscribe anytime.</span></label>
   <p>Plan to finish in one sitting. Your hour starts when you enter. Each email and browser can start one preview. If you lose access, use Request help.</p>
   <button type="submit">Start my preview</button>
  </form>
