@@ -21,9 +21,13 @@ const json = (data, status=200) => Response.json(data,{status,headers:{'Cache-Co
 async function escapeRoomAsset(req,env,key,type) {
  if(!env.LESSON_VIDEOS)return json({error:'Video storage is unavailable.'},503);
  const meta=await env.LESSON_VIDEOS.head(key);if(!meta)return json({error:'Escape room media not found.'},404);
- const size=meta.size,raw=req.headers.get('Range')||'',match=/^bytes=(\\d+)-(\\d*)$/.exec(raw);let range=null,status=200;
- if(raw&&!match)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size,'Accept-Ranges':'bytes'}});
- if(match){const start=Number(match[1]),end=Math.min(match[2]?Number(match[2]):size-1,size-1);if(!Number.isSafeInteger(start)||start<0||start>=size||end<start)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size,'Accept-Ranges':'bytes'}});range={offset:start,length:end-start+1};status=206;}
+ const size=meta.size,raw=req.headers.get('Range')||'';let range=null,status=200;
+ if(raw){
+  if(!raw.startsWith('bytes='))return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size,'Accept-Ranges':'bytes'}});
+  const parts=raw.slice(6).split('-');const start=Number(parts[0]);const end=Math.min(parts[1]?Number(parts[1]):size-1,size-1);
+  if(parts.length!==2||!parts[0]||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||start>=size||end<start)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size,'Accept-Ranges':'bytes'}});
+  range={offset:start,length:end-start+1};status=206;
+ }
  const object=await env.LESSON_VIDEOS.get(key,range?{range}:undefined);if(!object)return json({error:'Escape room media not found.'},404);
  const headers=new Headers({'Content-Type':type,'Accept-Ranges':'bytes','Cache-Control':'public, max-age=3600','X-Content-Type-Options':'nosniff','Content-Length':String(range?range.length:size)});
  if(range)headers.set('Content-Range','bytes '+range.offset+'-'+(range.offset+range.length-1)+'/'+size);
