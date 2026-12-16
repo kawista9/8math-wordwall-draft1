@@ -1,5 +1,6 @@
 import {serveLessonVideo} from './lesson-videos.mjs';
-import {addPreviewCookie,previewAPI,previewAsset,previewRecords} from './preview-access.mjs';
+import {handleRequest as escapeRoomRequest,initialRoom as initialEscapeRoom} from './escape-room/room.mjs';
+import {addPreviewCookie,previewAPI,previewAsset,previewRecords,newsletterContacts,saveEscapeRoomContact} from './preview-access.mjs';
 import {entryHead,entryDialog} from './preview-entry.mjs';
 import { verifyToken } from '@clerk/backend';
 import Stripe from 'stripe';
@@ -17,6 +18,21 @@ import {createJoinLink,joinClass,classCode,ensureRosterTables,uploadRoster} from
 import {autoEnroll,removeLearner,rosterWithStatus} from './roster-enrollment.mjs';
 import {youtubePublicData,refreshYoutube} from './youtube.mjs';
 const json = (data, status=200) => Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
+async function escapeRoomAsset(req,env,key,type) {
+ if(!env.LESSON_VIDEOS)return json({error:'Video storage is unavailable.'},503);
+ const meta=await env.LESSON_VIDEOS.head(key);if(!meta)return json({error:'Escape room media not found.'},404);
+ const size=meta.size,raw=req.headers.get('Range')||'';let range=null,status=200;
+ if(raw){
+  if(!raw.startsWith('bytes='))return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size,'Accept-Ranges':'bytes'}});
+  const parts=raw.slice(6).split('-');const start=Number(parts[0]);const end=Math.min(parts[1]?Number(parts[1]):size-1,size-1);
+  if(parts.length!==2||!parts[0]||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||start>=size||end<start)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size,'Accept-Ranges':'bytes'}});
+  range={offset:start,length:end-start+1};status=206;
+ }
+ const object=await env.LESSON_VIDEOS.get(key,range?{range}:undefined);if(!object)return json({error:'Escape room media not found.'},404);
+ const headers=new Headers({'Content-Type':type,'Accept-Ranges':'bytes','Cache-Control':'public, max-age=3600','X-Content-Type-Options':'nosniff','Content-Length':String(range?range.length:size)});
+ if(range)headers.set('Content-Range','bytes '+range.offset+'-'+(range.offset+range.length-1)+'/'+size);
+ return new Response(req.method==='HEAD'?null:object.body,{status,headers});
+}
 function stripeClient(env) { return new Stripe(env.STRIPE_SECRET_KEY,{httpClient:Stripe.createFetchHttpClient(),maxNetworkRetries:2}); }
 async function identity(req,env) {
  const token = sessionToken(req);
@@ -66,6 +82,17 @@ async function customerFor(user,env,stripe) {
  return row.customer_id;
 }
 function configured(env) { return ['DB','SITE_URL','CLERK_PUBLISHABLE_KEY','CLERK_ISSUER','CLERK_JWT_KEY','STRIPE_SECRET_KEY','STRIPE_PUBLISHABLE_KEY','STRIPE_INDIVIDUAL_PRICE_ID','STRIPE_TEACHER_PRICE_ID','STRIPE_TEACHER_INTRO_PRICE_ID','STRIPE_WEBHOOK_SECRET'].every(k=>!!env[k]); }
+export class EscapeRoomRoom {
+ constructor(ctx,env){this.ctx=ctx;this.env=env;}
+ fetch(request){
+  return escapeRoomRequest(request,null,(update,write)=>this.ctx.storage.transaction(async tx=>{
+   const state=(await tx.get('room'))??initialEscapeRoom();
+   const result=update(state);
+   if(write&&result.status===200)await tx.put('room',state);
+   return result;
+  }));
+ }
+}
 export default {
  async scheduled(event,env,ctx) {
   ctx.waitUntil(refreshYoutube(env).catch(error=>console.error('Scheduled YouTube check failed',error.name)));
@@ -73,6 +100,23 @@ export default {
  async fetch(req,env,ctx) {
   const url=new URL(req.url), path=url.pathname;
   try {
+   if(path==='/escape-room/api') {
+    if(req.method!=='POST')return json({error:'Method not allowed.'},405);
+    if(!env.ESCAPE_ROOM)return json({error:'The live room is not configured yet.'},503);
+    let payload;try{payload=await req.clone().json();}catch{return json({error:'Invalid request.'},400);}
+    const headers=new Headers(req.headers);headers.delete('X-Escape-Host');
+    const hostView=payload.view==='host'||payload.view==='project';
+    const hostAction=['start','pause','resume','correct','incorrect','award','reset','projection'].includes(payload.action);
+    if(hostView||hostAction){if(!sameOrigin(req,env.SITE_URL))return json({error:'Invalid request origin.'},403);const hostUser=await identity(req,env);if(!env.OWNER_USER_ID||hostUser!==env.OWNER_USER_ID)return json({error:'Sign in with the site owner account to use host controls.'},403);headers.set('X-Escape-Host','1');}
+    const liveRoom=await env.ESCAPE_ROOM.get(env.ESCAPE_ROOM.idFromName('teacher-escape-room')).fetch(new Request(req,{headers}));
+    if(payload.action==='join'&&liveRoom.ok){try{await saveEscapeRoomContact(env.DB,{email:payload.email,name:payload.name,newsletterOptIn:payload.newsletterOptIn===true});}catch(error){console.error('Escape room contact archive failed',error.name);}}
+    return liveRoom;
+   }
+   if(path==='/escape-room')return Response.redirect(env.SITE_URL+'/escape-room/',308);
+   const videoFile=path.startsWith('/escape-room/media/')?path.slice('/escape-room/media/'.length):'';
+   if(['01.mp4','02.mp4','03.mp4','04.mp4','05.mp4','06.mp4','07.mp4','08.mp4'].includes(videoFile)&&['GET','HEAD'].includes(req.method))return escapeRoomAsset(req,env,videoFile,'video/mp4');
+   if(path==='/escape-room/treasure-islands.webp'&&['GET','HEAD'].includes(req.method))return escapeRoomAsset(req,env,'treasure-islands.webp','image/webp');
+   if(path.startsWith('/escape-room/')){if(!['GET','HEAD'].includes(req.method))return json({error:'Method not allowed.'},405);const asset=await env.ASSETS.fetch(req);const response=new Response(asset.body,asset);response.headers.set('Cache-Control','public, max-age=300');response.headers.set('X-Content-Type-Options','nosniff');return response;}
    if (['/assets/guides/teacher-guide.pdf','/assets/guides/learner-guide.pdf'].includes(path) && ['GET','HEAD'].includes(req.method)) {
     const asset=await env.ASSETS.fetch(req);const response=new Response(asset.body,asset);
     if(asset.ok){response.headers.set('Content-Type','application/pdf');response.headers.set('Content-Disposition','inline');}
@@ -133,6 +177,10 @@ export default {
    if(path.startsWith('/api/')) {
     if(req.method!=='POST') return json({error:'Method not allowed'},405);
     if(!sameOrigin(req,env.SITE_URL)) return json({error:'Invalid request origin'},403);
+    if(path==='/api/dashboard/newsletter-contacts'){
+     if(!env.OWNER_USER_ID || user!==env.OWNER_USER_ID)return json({error:'Owner access required.'},403);
+     return json(await newsletterContacts(env.DB));
+    }
     if(path==='/api/dashboard/previews'){
      if(!env.OWNER_USER_ID || user!==env.OWNER_USER_ID)return json({error:'Owner access required.'},403);
      return json(await previewRecords(env.DB));

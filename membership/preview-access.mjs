@@ -26,12 +26,17 @@ async function setup(db) {
  await db.batch([
   db.prepare(`CREATE TABLE IF NOT EXISTS wall_previews(
    email TEXT PRIMARY KEY, browser TEXT UNIQUE NOT NULL, started_at INTEGER NOT NULL,
-   ended INTEGER NOT NULL DEFAULT 0, feedback TEXT)`),
+   ended INTEGER NOT NULL DEFAULT 0, feedback TEXT, newsletter_opt_in INTEGER NOT NULL DEFAULT 0, newsletter_prompted INTEGER NOT NULL DEFAULT 0)`),
   db.prepare(`CREATE TABLE IF NOT EXISTS wall_preview_help(
    id TEXT PRIMARY KEY, email TEXT NOT NULL, message TEXT NOT NULL,
    submitted_at INTEGER NOT NULL, browser TEXT NOT NULL)`),
   db.prepare('CREATE INDEX IF NOT EXISTS wall_preview_help_browser ON wall_preview_help(browser,submitted_at)')
  ]);
+ for(const [column,definition] of [['newsletter_opt_in','INTEGER NOT NULL DEFAULT 0'],['newsletter_prompted','INTEGER NOT NULL DEFAULT 0']]){
+  try{await db.prepare('ALTER TABLE wall_previews ADD COLUMN '+column+' '+definition).run();}
+  catch(error){if(!String(error.message).toLowerCase().includes('duplicate column'))throw error;}
+ }
+
 }
 async function find(db,browser) {
  try{return await db.prepare('SELECT started_at,ended FROM wall_previews WHERE browser=?').bind(browser).first();}
@@ -49,9 +54,9 @@ export async function previewAPI(path,request,env,now=Date.now()) {
  if(!['/api/preview/start','/api/preview/help','/api/preview/end','/api/preview/feedback'].includes(path))return reply({error:'Not found.'},404);
  await setup(env.DB);
  if(path==='/api/preview/start'){
-  const email=emailFrom(await request.formData());
+  const form=await request.formData(),email=emailFrom(form),newsletterOptIn=form.get('newsletter')==='yes'?1:0;
   if(!email)return reply({error:'Enter a valid email address.'},400);
-  const added=await env.DB.prepare('INSERT OR IGNORE INTO wall_previews (email,browser,started_at) VALUES (?,?,?)').bind(email,browser,now).run();
+  const added=await env.DB.prepare('INSERT OR IGNORE INTO wall_previews (email,browser,started_at,newsletter_opt_in,newsletter_prompted) VALUES (?,?,?,?,1)').bind(email,browser,now,newsletterOptIn).run();
   if(!added.meta.changes)return reply({error:'This email or browser already started a preview. Use Request help if you lost access.'},409);
   return reply({started:true});
  }
@@ -113,6 +118,31 @@ export async function previewRecords(db) {
   surveySummary(db)
  ]);
  return {previews:previews.results,help:help.results,survey};
+}
+
+
+async function setupEscapeRegistrations(db){
+ await db.prepare(`CREATE TABLE IF NOT EXISTS escape_room_registrations(
+  email TEXT PRIMARY KEY,name TEXT NOT NULL,newsletter_opt_in INTEGER NOT NULL DEFAULT 0,
+  newsletter_prompted INTEGER NOT NULL DEFAULT 0,first_joined_at INTEGER NOT NULL,last_joined_at INTEGER NOT NULL
+ )`).run();
+}
+export async function saveEscapeRoomContact(db,{email,name,newsletterOptIn,now=Date.now()}){
+ await setupEscapeRegistrations(db);
+ const cleanEmail=String(email||'').trim().toLowerCase(),cleanName=String(name||'').trim().slice(0,70);
+ if(!cleanEmail||!cleanName)return;
+ await db.prepare(`INSERT INTO escape_room_registrations(email,name,newsletter_opt_in,newsletter_prompted,first_joined_at,last_joined_at)
+  VALUES (?,?,?,1,?,?) ON CONFLICT(email) DO UPDATE SET name=excluded.name,
+  newsletter_opt_in=MAX(escape_room_registrations.newsletter_opt_in,excluded.newsletter_opt_in),
+  newsletter_prompted=1,last_joined_at=excluded.last_joined_at`).bind(cleanEmail,cleanName,newsletterOptIn?1:0,now,now).run();
+}
+export async function newsletterContacts(db){
+ await setup(db);await setupEscapeRegistrations(db);
+ const [tours,live]=await Promise.all([
+  db.prepare('SELECT email,started_at,newsletter_opt_in,newsletter_prompted FROM wall_previews ORDER BY started_at').all(),
+  db.prepare('SELECT email,name,first_joined_at,last_joined_at,newsletter_opt_in,newsletter_prompted FROM escape_room_registrations ORDER BY first_joined_at').all()
+ ]);
+ return {tours:tours.results,live:live.results};
 }
 
 async function surveySummary(db) {
