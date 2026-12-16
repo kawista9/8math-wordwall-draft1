@@ -106,7 +106,7 @@ export default {
     let payload;try{payload=await req.clone().json();}catch{return json({error:'Invalid request.'},400);}
     const headers=new Headers(req.headers);headers.delete('X-Escape-Host');
     const hostView=payload.view==='host'||payload.view==='project';
-    const hostAction=['start','pause','resume','correct','incorrect','award','reset','projection'].includes(payload.action);
+    const hostAction=['start','pause','resume','correct','incorrect','award','reset','projection','set-live'].includes(payload.action);
     if(hostView||hostAction){if(!sameOrigin(req,env.SITE_URL))return json({error:'Invalid request origin.'},403);const hostUser=await identity(req,env);if(!env.OWNER_USER_ID||hostUser!==env.OWNER_USER_ID)return json({error:'Sign in with the site owner account to use host controls.'},403);headers.set('X-Escape-Host','1');}
     const liveRoom=await env.ESCAPE_ROOM.get(env.ESCAPE_ROOM.idFromName('teacher-escape-room')).fetch(new Request(req,{headers}));
     if(payload.action==='join'&&liveRoom.ok){try{await saveEscapeRoomContact(env.DB,{email:payload.email,name:payload.name,newsletterOptIn:payload.newsletterOptIn===true});}catch(error){console.error('Escape room contact archive failed',error.name);}}
