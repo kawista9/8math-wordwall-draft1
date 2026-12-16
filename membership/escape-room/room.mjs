@@ -1,11 +1,11 @@
 import { animals, stops, prizes } from './public/config.mjs';
 
 export function initialRoom() {
- return {phase:'lobby', round:0, players:[], hands:[], awards:[]};
+ return {phase:'lobby', round:0, players:[], hands:[], awards:[], isLive:false};
 }
 
 export function roomResponse(state, request, authorized) {
- const {action, token, name, email, avatar, step, playerId, prize, newsletterOptIn} = request;
+ const {action, token, name, email, avatar, step, playerId, prize, newsletterOptIn, isLive} = request;
  const player = state.players.find(person => person.token === token);
  const deny = (error, status=400) => ({status, body:{error}});
  const ok = body => ({status:200, body});
@@ -20,8 +20,9 @@ export function roomResponse(state, request, authorized) {
   state.players.push(person);
   return ok({token:person.token});
  }
+ if (action === 'status') return ok({isLive:state.isLive===true});
  if (action === 'state' || action === 'projection') {
-  const response={phase:state.phase,round:state.round,count:state.players.length};
+  const response={phase:state.phase,round:state.round,count:state.players.length,isLive:state.isLive===true};
   if(player) response.me={name:player.name,avatar:player.avatar,step:player.step,won:player.won,hand:state.hands.some(hand=>hand.id===player.id)};
   if(authorized) {
    response.players=state.players.map(({id,name,email,avatar,step,won,newsletterOptIn,newsletterPrompted})=>
@@ -38,7 +39,8 @@ export function roomResponse(state, request, authorized) {
   if (!state.hands.some(hand=>hand.id===player.id)) state.hands.push({id:player.id,result:'waiting'});
   return ok({});
  }
- if(action==='reset' && authorized) { Object.assign(state,initialRoom()); return ok({reset:true}); }
+ if(action==='reset' && authorized) { const wasLive=state.isLive===true; Object.assign(state,initialRoom(),{isLive:wasLive}); return ok({reset:true}); }
+ if(action==='set-live' && authorized) { state.isLive=isLive===true; return ok({isLive:state.isLive}); }
  if(action==='win' || action==='advance') {
   if (!player || state.phase!=='live') return deny('The room is paused or waiting to start.',409);
   if (player.step !== step || step>=stops.length) return deny('Refresh your progress.',409);
@@ -79,6 +81,6 @@ export async function handleRequest(request, hostKey, transact) {
  try {const raw=await request.text(); if(raw.length>4096) throw new Error(); payload=JSON.parse(raw); if(!payload || typeof payload!=='object') throw new Error();}
  catch {return Response.json({error:'Invalid request.'},{status:400});}
  const authorized=request.headers.get('X-Escape-Host')==='1' || Boolean(hostKey && request.headers.get('Authorization')==='Bearer '+hostKey);
- const {status,body}=await transact(state=>roomResponse(state,payload,authorized),!['state','projection'].includes(payload.action));
+ const {status,body}=await transact(state=>roomResponse(state,payload,authorized),!['state','projection','status'].includes(payload.action));
  return Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
 }

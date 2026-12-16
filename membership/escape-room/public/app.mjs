@@ -35,6 +35,8 @@ async function poll(){
   const current=await api(mode==='project'?'projection':'state');
   
   room=current;
+  const liveBadge=document.querySelector('#live-status');
+  if(liveBadge)liveBadge.textContent=room.isLive?'YOUR DIGITAL LEARNING WALL IS GOING LIVE · TEACHER WORKSHOP':'TEACHER ESCAPE ROOM WORKSHOP';
   connection.textContent=room.phase==='lobby'?'Lobby':room.phase==='prize'?'Prize Time':'Live';
   render();
  } catch(error) {
