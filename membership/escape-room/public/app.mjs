@@ -1,0 +1,248 @@
+import {rehearsalRequest} from './api.mjs';
+import {animals,games,stops,prizes,videoFile} from './config.mjs';
+import {mountGame} from './games.mjs';
+
+const screen=document.querySelector('#screen');
+const prizeScreen=document.querySelector('#prize-screen');
+const notice=document.querySelector('#notice');
+const connection=document.querySelector('#connection');
+const mode=new URLSearchParams(location.search).get('view')||'player';
+const isHost=mode==='host'||mode==='project';
+const storageKey='escape-player:'+location.pathname;
+let token=sessionStorage.getItem(storageKey)||'';
+let hostKey='';
+let room, chosenAnimal=0, practice=null, openStop=false, lastView='', cleanup=()=>{}, polling=false, pending=false;
+let playback=null;
+if(isHost) document.body.classList.add(mode==='project'?'projection':'compact');
+
+const safe=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const button=(text,action,style='',disabled=false)=>`<button class="btn ${style}" type="button" data-action="${action}" ${disabled?'disabled':''}>${safe(text)}</button>`;
+const avatar=(index,playerName='')=>{
+ const [animal,glyph]=animals[index]||animals[0];
+ const label=playerName?` data-player-name="${safe(playerName)}" tabindex="0" aria-label="${safe(playerName)}, ${animal}"`:'';
+ return `<span class="avatar" title="${safe(playerName||animal)}"${label}>${glyph}</span>`;
+};
+function message(text='') {
+ notice.textContent=text;notice.hidden=!text;
+}
+async function api(action,details={}) {
+ return rehearsalRequest(action,details,token,mode);
+}
+async function poll(){
+ if(polling)return;
+ polling=true;
+ try {
+  const current=await api(mode==='project'?'projection':'state');
+  
+  room=current;
+  connection.textContent=room.phase==='lobby'?'Lobby':room.phase==='prize'?'Prize Time':'Live';
+  render();
+ } catch(error) {
+  connection.textContent=isHost?'Sign-in required':'Reconnecting…';
+  if(isHost&&!room?.players){draw(`<section class="panel"><h2>${mode==='project'?'Projection access':'Host sign-in'}</h2><p>Sign in to Your Digital Learning Wall with the owner account, then return here and refresh.</p><div class="toolbar"><a class="btn gold" href="/account?mode=login">Sign in to the site</a><button class="btn ghost" type="button" onclick="location.reload()">Check access</button></div></section>`,'host-login');}
+  else if(error?.message)message(error.message);
+ } finally {polling=false;}
+}
+function draw(html,view) {
+ if(lastView===view)return false;
+ const playing=screen.querySelector('video');
+ if(playing && room?.me) {
+  playback={step:Number(playing.dataset.step),seconds:playing.currentTime,ended:playing.ended||!screen.querySelector('[data-action="advance"]')?.disabled};
+  playing.pause();
+ }
+ cleanup();cleanup=()=>{};
+ lastView=view;
+ screen.innerHTML=html;
+ 
+ return true;
+}
+const mapStops = [
+ [12.5,29,25,12],[37.5,35,75,16],[62.5,22,75,33],[87.5,33,25,38],
+ [87.5,67,25,56],[70,77,75,70],[43,81,75,82],[17,74,25,86],[12.5,54,25,53]
+]
+const mapRoutes = [
+ ['wide','M 125 290 C 215 305 255 385 375 350 S 535 205 625 220 S 800 265 875 330 C 985 425 965 555 875 670 S 730 805 625 780 S 460 670 375 680 S 188 825 125 720'],
+ ['tall','M 250 120 C 430 95 580 190 750 160 C 885 175 890 290 750 330 S 430 395 250 380 C 105 395 120 510 250 560 S 575 650 750 620 C 900 645 900 765 750 800 S 445 900 250 850']
+];
+function board(step,players=null,won=false){
+ const route=mapRoutes.map(([layout,path])=>`<svg class="treasure-route ${layout}" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path class="route-outline" d="${path}"/><path class="route-dots" d="${path}"/></svg>`).join('');
+ const stopsOnMap=[...stops,['Treasure Found','All eight stations complete']];
+ const markers=stopsOnMap.map(([name,description],index)=>{
+  const [x,y,mx,my]=mapStops[index];
+  const current=!players && index===step && index<stops.length;
+  const completed=!players && index<step;
+  const me=room?.me;
+  const atStop=players?players.filter(person=>person.step===index):step===index&&me?[me]:[];
+  const names=atStop.map(person=>person.name).join(', ');
+  const crew=atStop.length?`<span class="map-crew" aria-label="${safe(names)}" title="${safe(names)}">${atStop.slice(0,4).map(person=>avatar(person.avatar,person.name)).join('')}${atStop.length>4?`<span class="map-more">+${atStop.length-4}</span>`:''}</span>`:'';
+  const medal=index===stops.length?'✦':completed?'✓':index+1;
+  const label=current?`${name}. ${won?'Video unlocked':description}`:name;
+  const marker=`<span class="map-medal">${medal}</span><span class="map-label">${name}${current&&won?'<small>Video unlocked</small>':''}</span>${crew}`;
+  return `<li class="map-stop ${current?'map-current':''} ${completed?'map-complete':''} ${index===stops.length?'map-finish':''}" style="--x:${x}%;--y:${y}%;--mx:${mx}%;--my:${my}%">${current?`<button type="button" class="map-pin" data-action="stop" aria-current="step" aria-label="${safe(label)}">${marker}</button>`:`<div class="map-pin" ${completed?'aria-label="'+safe(name)+', complete"':''}>${marker}</div>`}</li>`;
+ }).join('');
+ const roster=players?.length?`<details class="map-roster"><summary>See all explorers and their stops</summary><ul>${players.map(person=>`<li>${avatar(person.avatar)} <strong>${safe(person.name)}</strong> <span>· ${stopsOnMap[person.step]?.[0]??'Treasure Found'}</span></li>`).join('')}</ul></details>`:'';
+ return `<div class="treasure-map" role="region" aria-label="Treasure island pathway">${route}<ol class="map-stops">${markers}</ol></div>${roster}`;
+}
+function render() {
+ if(isHost){renderHost();return;}
+ if(!room?.me){
+  draw(`<section class="panel"><h2>Join the workshop</h2><p class="subtle">Use a sample name and email, then choose your animal.</p>
+  <form id="join"><div class="form-fields"><label>Name<input name="name" autocomplete="name" maxlength="70" required></label><label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label></div>
+  <h3 style="margin-top:1rem">Choose your animal</h3><div class="animals">${animals.map(([name],index)=>`<button type="button" class="animal-choice" data-animal="${index}" aria-pressed="${index===chosenAnimal}">${avatar(index)}${name}</button>`).join('')}</div>
+  <button type="submit" class="btn gold">Enter the lobby</button></form></section><section class="panel"><h2>Explore the pathway</h2>${board(-1)}</section>`,'register');
+  return;
+ }
+ const me=room.me;
+ if(room.phase==='prize'){
+  const key=room.round+':'+me.hand;
+  if(prizeScreen.dataset.round!==key){
+   screen.querySelector('video')?.pause();
+   screen.hidden=true;
+   prizeScreen.hidden=false;
+   prizeScreen.dataset.round=key;
+   prizeScreen.innerHTML=`<section class="panel pause"><p class="kicker">LIVE QUESTION</p><h2>Prize Time!</h2><p>${me.hand?'Hand raised. Listen for the host.':'Listen for the question, then raise your hand when you’re ready.'}</p>${button(me.hand?'Hand raised':'Raise my hand','hand','gold',me.hand)}</section>`;
+  }
+  return;
+ }
+ prizeScreen.hidden=true;
+ screen.hidden=false;
+ if(room.phase==='lobby'){
+  draw(`<section class="panel"><div class="panel-head"><h2>Waiting for the host</h2><span class="pill">${avatar(me.avatar)} ${safe(me.name)}</span></div>
+  <p class="subtle">Try a practice round while everyone joins.</p><div class="toolbar">${games.map((name,index)=>button(name,'practice:'+index,'ghost')).join('')}</div>
+  <div id="practice"></div><h3 style="margin-top:1.5rem">Your pathway</h3>${board(-1)}</section>`,'lobby');
+  if(practice!==null && !screen.querySelector('.game-body')) renderGame(screen.querySelector('#practice'),practice,true);
+  return;
+ }
+ if(me.step>=stops.length){
+  draw(`<section class="panel"><h2>You escaped!</h2><p>You unlocked all eight stations of the workshop.</p>${board(me.step)}</section>`,'finished');return;
+ }
+ const id='live:'+me.step+':'+me.won+':'+openStop;
+ const stop=stops[me.step];
+ if(!draw(`<section class="panel"><div class="panel-head"><h2>Your pathway</h2><span class="pill">${avatar(me.avatar)} ${me.step} / 8 complete</span></div>${board(me.step,null,me.won)}</section>
+ ${openStop?`<section class="panel" id="activity"><h2>${stop[0]}</h2><p class="subtle">${stop[1]}</p></section>`:''}`,id))return;
+ if(!openStop)return;
+ const activity=screen.querySelector('#activity');
+ if(!me.won){renderGame(activity,stop[2],false);activity.scrollIntoView({block:'nearest'});return;}
+ activity.insertAdjacentHTML('beforeend',`<video data-step="${me.step}" controls playsinline preload="auto" src="${videoFile(me.step)}"></video>
+ <p class="subtle video-instruction" data-video-status role="status" aria-live="polite">Preparing the video…</p>
+ <button class="btn ghost" type="button" data-action="retry-video" hidden>Retry video loading</button>
+ <p class="subtle">Watch this chapter to the end to open the next stop.</p>
+ ${button(me.step===stops.length-1?'Finish the room':'Continue to the next stop','advance','gold',true)}`);
+ const video=activity.querySelector('video');
+ const advance=activity.querySelector('[data-action=advance]');
+ const videoStatus=activity.querySelector('[data-video-status]');
+ const retry=activity.querySelector('[data-action=retry-video]');
+ video.addEventListener('loadedmetadata',()=>{videoStatus.textContent='Video connected. Loading playback…';},{once:true});
+ video.addEventListener('canplay',()=>{videoStatus.textContent='';retry.hidden=true;});
+ video.addEventListener('playing',()=>{videoStatus.textContent='';retry.hidden=true;});
+ video.addEventListener('waiting',()=>{videoStatus.textContent='Buffering video…';});
+ video.addEventListener('stalled',()=>{videoStatus.textContent='The video stream paused while loading. Check your connection or retry.';retry.hidden=false;});
+ if(playback?.step===me.step){
+  video.addEventListener('loadedmetadata',()=>{video.currentTime=Math.min(playback.seconds,video.duration);},{once:true});
+  if(playback.ended)advance.disabled=false;
+ }
+ video.addEventListener('ended',()=>advance.disabled=false);
+ video.addEventListener('error',()=>{videoStatus.textContent='This chapter could not load. Retry, or check your internet connection.';retry.hidden=false;});
+ activity.scrollIntoView({block:'nearest'});
+}
+function renderGame(target,kind,isPractice){
+ cleanup();
+ target.insertAdjacentHTML('beforeend',`<div class="game"><div class="game-body"></div><p class="score" role="status" hidden></p>
+ <div class="toolbar">${isPractice?'':button('Open video','win','gold',true)}</div></div>`);
+ cleanup=mountGame(target,kind,()=>{
+  if(isPractice) return;
+  const status=target.querySelector('.score');
+  status.textContent='Round won!';
+  status.hidden=false;
+  target.querySelector('[data-action=win]').disabled=false;
+ },isPractice);
+}
+function renderHost(){
+ if(!room?.players){
+  draw(`<section class="panel"><h2>${mode==='project'?'Projection access':'Host sign-in'}</h2><p>Sign in to Your Digital Learning Wall with the owner account, then return here and refresh.</p><div class="toolbar"><a class="btn gold" href="/account?mode=login">Sign in to the site</a><button class="btn ghost" type="button" onclick="location.reload()">Check access</button></div></section>`,'host-login');return;
+ }
+ const {phase,players,hands,awards,remaining}=room;
+ if(mode==='project'){
+  draw(`<section class="panel ${phase==='prize'?'pause':''}"><h2>${phase==='prize'?'Prize Time!':'Live pathway'}</h2>
+  ${phase==='prize'?'<p>Listen for the host’s question.</p>':`<p class="subtle">${players.length} registered</p>${board(null,players)}`}</section>`,JSON.stringify([phase,players.map(({name,avatar,step})=>[name,avatar,step])]));
+  return;
+ }
+ const person=id=>players.find(player=>player.id===id);
+ const next=hands.find(hand=>hand.result==='waiting');
+ const winner=hands.find(hand=>hand.result==='correct');
+ const assigned=awards.some(award=>award.round===room.round);
+ const controls=phase==='lobby'?button('Start live game','start','gold'):phase==='live'?button('Pause for Prize Time','pause','gold'):button('Resume workshop','resume','gold');
+ const line=entry=>`<li><span class="pill">#${hands.indexOf(entry)+1}</span><strong>${safe(person(entry.id)?.name)}</strong><span>${safe(entry.result)}</span>
+ ${entry===next&&!winner?button('✓ Correct','correct:'+entry.id,'gold')+button('✕ Incorrect','incorrect:'+entry.id,'danger'):''}</li>`;
+ draw(`<section class="panel"><div class="panel-head"><h2>Host controls</h2><span class="pill">${players.length} registered</span></div>
+ <div class="toolbar">${controls}<a class="btn ghost" href="?view=project" target="_blank" rel="opener">Open projection ↗</a>${button('Copy teacher link','copy','ghost')}${button('Export roster & prizes','export','ghost')}${button('Reset rehearsal','reset','ghost')}</div>
+ ${board(null,players)}</section>
+ <section class="panel"><h2>Prize inventory</h2><div class="prizes">${prizes.map(([name,qty],index)=>`<span>${name} · ${remaining[index]} of ${qty} left</span>`).join('')}</div>
+ ${phase==='prize'?`<h3>Raised hands · Round ${room.round}</h3>${hands.length?`<ol class="queue">${hands.map(line).join('')}</ol>`:'<p>Waiting for raised hands.</p>'}
+ ${winner?`<h3>Winner · ${safe(person(winner.id)?.name)}</h3>${assigned?'<p>Prize recorded.</p>':`<div class="toolbar">${prizes.map(([name],index)=>button(name,'award:'+winner.id+':'+index,'gold',!remaining[index])).join('')}</div>`}`:''}`:''}
+ ${awards.length?`<h3>Prize history</h3><ul>${awards.map(award=>`<li>${safe(person(award.id)?.name)} · ${prizes[award.prize][0]}</li>`).join('')}</ul>`:''}</section>
+ <section class="panel"><h2>Private registration roster</h2><div class="scroll"><table class="roster"><thead><tr><th>Name</th><th>Email</th><th>Chapters complete</th></tr></thead><tbody>${players.map(player=>`<tr><td>${safe(player.name)}</td><td>${safe(player.email)}</td><td>${player.step} / 8</td></tr>`).join('')}</tbody></table></div></section>`,
+ JSON.stringify([phase,players,hands,awards]));
+}
+screen.addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(pending)return;
+ pending=true;
+ const fields=new FormData(event.target);
+ message();
+ try{
+  if(event.target.id==='host'){
+   location.href='/account?mode=login';
+  }else{
+   const registered=await api('join',{name:fields.get('name'),email:fields.get('email'),avatar:chosenAnimal});
+   token=registered.token;sessionStorage.setItem(storageKey,token);
+  }
+  await poll();
+ }catch(error){message(error.message);}
+ finally{pending=false;}
+});
+document.querySelector('main').addEventListener('click',async event=>{
+ const choice=event.target.closest('[data-animal]');
+ if(choice){
+  chosenAnimal=Number(choice.dataset.animal);
+  screen.querySelectorAll('[data-animal]').forEach(item=>item.setAttribute('aria-pressed',String(item===choice)));return;
+ }
+ const element=event.target.closest('[data-action]');
+ if(!element || element.disabled || pending)return;
+ const [action,arg,extra]=element.dataset.action.split(':');
+ if(action==='retry-video'){
+  const video=screen.querySelector('video');
+  if(video){const status=screen.querySelector('[data-video-status]');if(status)status.textContent='Retrying video…';element.hidden=true;video.load();}
+  return;
+ }
+ if(action==='stop'){openStop=true;render();screen.querySelector('#activity')?.scrollIntoView({block:'nearest'});return;}
+ if(action==='practice'){
+  practice=Number(arg);
+  const target=screen.querySelector('#practice');
+  target.replaceChildren();renderGame(target,practice,true);return;
+ }
+ if(action==='reset'&&!window.confirm('Clear this browser’s rehearsal roster, progress, and prizes?'))return;
+ if(action==='copy'){
+  const link=new URL('./',location.href).href;
+  try{await navigator.clipboard.writeText(link);message('Teacher link copied.');}
+  catch{message('Teacher link · '+link);}return;
+ }
+ if(action==='export'){
+  const cell=value=>'"'+String(value??'').replace(/^[=+@\-\t\r\n]/,"'$&").replaceAll('"','""')+'"';
+  const csv=[['Name','Email','Chapters complete','Prizes'],...room.players.map(player=>[player.name,player.email,player.step,room.awards.filter(award=>award.id===player.id).map(award=>prizes[award.prize][0]).join(' / ')])].map(row=>row.map(cell).join(',')).join('\r\n');
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  const link=document.createElement('a');link.href=url;link.download='escape-room-roster.csv';link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);return;
+ }
+ pending=true;
+ message();
+ try{
+  await api(action,{step:room?.me?.step,playerId:arg,prize:extra===undefined?undefined:Number(extra)});
+  if(action==='advance')openStop=false;
+  await poll();
+ }catch(error){message(error.message);}
+ finally{pending=false;}
+});
+poll();
+setInterval(poll,1000);
+window.addEventListener('storage',poll);
