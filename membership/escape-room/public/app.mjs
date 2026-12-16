@@ -87,7 +87,7 @@ function render() {
  if(isHost){renderHost();return;}
  if(!room?.me){
   draw(`<section class="panel"><h2>Join the workshop</h2><p class="subtle">Use a sample name and email, then choose your animal.</p>
-  <form id="join"><div class="form-fields"><label>Name<input name="name" autocomplete="name" maxlength="70" required></label><label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label><p class="subtle privacy-note">Your email is shared with the event host for registration and will not appear on the projected game board.</p></div>
+  <form id="join"><div class="form-fields"><label>Name<input name="name" autocomplete="name" maxlength="70" required></label><label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label></div><label class="newsletter-consent"><input type="checkbox" name="newsletter" value="yes"><span>Yes, send me the weekly Your Digital Learning Wall newsletter. I can unsubscribe anytime.</span></label><p class="subtle privacy-note">Your email is shared with the event host for registration and will not appear on the projected game board.</p>
   <h3 style="margin-top:1rem">Choose your animal</h3><div class="animals">${animals.map(([name],index)=>`<button type="button" class="animal-choice" data-animal="${index}" aria-pressed="${index===chosenAnimal}">${avatar(index)}${name}</button>`).join('')}</div>
   <button type="submit" class="btn gold">Enter the lobby</button></form></section><section class="panel"><h2>Explore the pathway</h2>${board(-1)}</section>`,'register');
   return;
@@ -175,7 +175,7 @@ function renderHost(){
  const line=entry=>`<li><span class="pill">#${hands.indexOf(entry)+1}</span><strong>${safe(person(entry.id)?.name)}</strong><span>${safe(entry.result)}</span>
  ${entry===next&&!winner?button('✓ Correct','correct:'+entry.id,'gold')+button('✕ Incorrect','incorrect:'+entry.id,'danger'):''}</li>`;
  draw(`<section class="panel"><div class="panel-head"><h2>Host controls</h2><span class="pill">${players.length} registered</span></div>
- <div class="toolbar">${controls}<a class="btn ghost" href="?view=project" target="_blank" rel="opener">Open projection ↗</a>${button('Copy teacher link','copy','ghost')}${button('Export roster & prizes','export','ghost')}${button('Reset live room','reset','ghost')}</div>
+ <div class="toolbar">${controls}<a class="btn ghost" href="?view=project" target="_blank" rel="opener">Open projection ↗</a>${button('Copy teacher link','copy','ghost')}${button('Export roster & prizes','export','ghost')}${button('Download newsletter contacts','newsletter-export','ghost')}${button('Reset live room','reset','ghost')}</div>
  ${board(null,players)}</section>
  <section class="panel"><h2>Prize inventory</h2><div class="prizes">${prizes.map(([name,qty],index)=>`<span>${name} · ${remaining[index]} of ${qty} left</span>`).join('')}</div>
  ${phase==='prize'?`<h3>Raised hands · Round ${room.round}</h3>${hands.length?`<ol class="queue">${hands.map(line).join('')}</ol>`:'<p>Waiting for raised hands.</p>'}
@@ -194,7 +194,7 @@ screen.addEventListener('submit',async event=>{
   if(event.target.id==='host'){
    location.href='/account?mode=login';
   }else{
-   const registered=await api('join',{name:fields.get('name'),email:fields.get('email'),avatar:chosenAnimal});
+   const registered=await api('join',{name:fields.get('name'),email:fields.get('email'),avatar:chosenAnimal,newsletterOptIn:fields.get('newsletter')==='yes'});
    token=registered.token;sessionStorage.setItem(storageKey,token);
   }
   await poll();
@@ -226,6 +226,34 @@ document.querySelector('main').addEventListener('click',async event=>{
   const link=new URL('./',location.href).href;
   try{await navigator.clipboard.writeText(link);message('Teacher link copied.');}
   catch{message('Teacher link · '+link);}return;
+ }
+ if(action==='newsletter-export'){
+  pending=true;message();
+  try{
+   const response=await fetch('/api/dashboard/newsletter-contacts',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'});
+   const data=await response.json().catch(()=>({error:'Could not load newsletter contacts.'}));
+   if(!response.ok)throw new Error(data.error||'Could not load newsletter contacts.');
+   const contacts=new Map();
+   const add=(record,source,name='')=>{
+    const email=String(record.email||'').trim().toLowerCase();if(!email)return;
+    const item=contacts.get(email)||{name:name||record.name||'',email,sources:new Set(),optedIn:false,prompted:false,registeredAt:record.started_at||record.first_joined_at||record.last_joined_at||''};
+    if(name||record.name)item.name=name||record.name;
+    item.sources.add(source);
+    item.optedIn=item.optedIn||Number(record.newsletter_opt_in)===1||record.newsletterOptIn===true;
+    item.prompted=item.prompted||Number(record.newsletter_prompted)===1||record.newsletterPrompted===true;
+    contacts.set(email,item);
+   };
+   for(const person of data.tours||[])add(person,'Word Wall tour');
+   for(const person of data.live||[])add(person,'Live game',person.name);
+   const cell=value=>'"'+String(value??'').replace(/^[=+@\\-\\t\\r\\n]/,"' if(action==='export'){").replaceAll('"','""')+'"';
+   const rows=[['Name','Email','Sources','Newsletter status','Joined/started (UTC)'],...Array.from(contacts.values()).map(item=>[item.name,item.email,[...item.sources].join(' + '),item.optedIn?'Opted in':item.prompted?'Not opted in':'Not asked yet',item.registeredAt?new Date(Number(item.registeredAt)).toISOString():''])];
+   const csv=rows.map(row=>row.map(cell).join(',')).join('\\r\\n');
+   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+   const link=document.createElement('a');link.href=url;link.download='newsletter-contacts.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+   message('Newsletter contact sheet downloaded. Review the opt-in status before importing.');
+  }catch(error){message(error.message);}
+  finally{pending=false;}
+  return;
  }
  if(action==='export'){
   const cell=value=>'"'+String(value??'').replace(/^[=+@\-\t\r\n]/,"'$&").replaceAll('"','""')+'"';
