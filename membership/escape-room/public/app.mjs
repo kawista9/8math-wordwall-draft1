@@ -175,7 +175,7 @@ function renderHost(){
  const line=entry=>`<li><span class="pill">#${hands.indexOf(entry)+1}</span><strong>${safe(person(entry.id)?.name)}</strong><span>${safe(entry.result)}</span>
  ${entry===next&&!winner?button('✓ Correct','correct:'+entry.id,'gold')+button('✕ Incorrect','incorrect:'+entry.id,'danger'):''}</li>`;
  draw(`<section class="panel"><div class="panel-head"><h2>Host controls</h2><span class="pill">${players.length} registered</span></div>
- <div class="toolbar">${controls}<a class="btn ghost" href="?view=project" target="_blank" rel="opener">Open projection ↗</a>${button('Copy teacher link','copy','ghost')}${button('Export roster & prizes','export','ghost')}${button('Reset rehearsal','reset','ghost')}</div>
+ <div class="toolbar">${controls}<a class="btn ghost" href="?view=project" target="_blank" rel="opener">Open projection ↗</a>${button('Copy teacher link','copy','ghost')}${button('Export roster & prizes','export','ghost')}${button('Reset live room','reset','ghost')}</div>
  ${board(null,players)}</section>
  <section class="panel"><h2>Prize inventory</h2><div class="prizes">${prizes.map(([name,qty],index)=>`<span>${name} · ${remaining[index]} of ${qty} left</span>`).join('')}</div>
  ${phase==='prize'?`<h3>Raised hands · Round ${room.round}</h3>${hands.length?`<ol class="queue">${hands.map(line).join('')}</ol>`:'<p>Waiting for raised hands.</p>'}
@@ -221,7 +221,7 @@ document.querySelector('main').addEventListener('click',async event=>{
   const target=screen.querySelector('#practice');
   target.replaceChildren();renderGame(target,practice,true);return;
  }
- if(action==='reset'&&!window.confirm('Clear this browser’s rehearsal roster, progress, and prizes?'))return;
+ if(action==='reset'&&!window.confirm('Clear the live room roster, progress, and prize history for everyone?'))return;
  if(action==='copy'){
   const link=new URL('./',location.href).href;
   try{await navigator.clipboard.writeText(link);message('Teacher link copied.');}
