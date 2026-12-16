@@ -59,3 +59,5 @@
 }
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.newsletter-consent{display:flex!important;align-items:flex-start;gap:.55rem;margin:.85rem 0;font-weight:500;line-height:1.4}.newsletter-consent input[type=checkbox]{display:block;width:1.1rem;min-width:1.1rem;min-height:1.1rem;padding:0;margin:.15rem 0 0;accent-color:#825271}.newsletter-consent span{display:block}
