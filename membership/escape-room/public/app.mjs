@@ -245,7 +245,7 @@ document.querySelector('main').addEventListener('click',async event=>{
    };
    for(const person of data.tours||[])add(person,'Word Wall tour');
    for(const person of data.live||[])add(person,'Live game',person.name);
-   const cell=value=>'"'+String(value??'').replace(/^[=+@\-]/,char=>"'"+char).replaceAll('"','""')+'"';
+   const cell=value=>'"'+String(value??'').replace(/^[=+@\-\t\r\n]/,char=>"'"+char).replaceAll('"','""')+'"';
    const rows=[['Name','Email','Sources','Newsletter status','Joined/started (UTC)'],...Array.from(contacts.values()).map(item=>[item.name,item.email,[...item.sources].join(' + '),item.optedIn?'Opted in':item.prompted?'Not opted in':'Not asked yet',item.registeredAt?new Date(Number(item.registeredAt)).toISOString():''])];
    const csv=rows.map(row=>row.map(cell).join(',')).join('\r\n');
    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
