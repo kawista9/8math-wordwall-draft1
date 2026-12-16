@@ -58,6 +58,23 @@
  .game-body button{padding:12px 18px}
 }
 
+
+/* On phones, give every stop its own readable row. The illustrated, overlapping map remains for larger screens. */
+@media(max-width:630px){
+ .treasure-map{height:auto;min-height:0;aspect-ratio:auto;background:linear-gradient(160deg,#079cca 0%,#087caf 100%)}
+ .treasure-map::before{background-image:none;transform:none}
+ .treasure-route{display:none}
+ .map-stops{position:relative;inset:auto;display:grid;align-content:start;gap:.55rem;height:auto;padding:1rem}
+ .map-stops::before{content:'';position:absolute;left:2.34rem;top:2.85rem;bottom:2.85rem;border-left:3px dashed #ffe997;opacity:.95}
+ .map-stop{position:relative;z-index:1;left:auto!important;top:auto!important;width:auto;transform:none;text-align:left}
+ .map-pin{width:100%;min-height:52px;flex-direction:row;align-items:center;justify-content:flex-start;gap:.7rem;text-align:left}
+ .map-medal{flex:0 0 44px;width:44px;height:44px}
+ .map-label{flex:1;max-width:none;padding:.55rem .75rem;font-size:1rem;line-height:1.25;text-align:left;white-space:normal}
+ .map-label small{color:inherit;font-size:.78rem}
+ .map-crew{flex:0 0 auto;margin-left:.15rem}
+ .projection .treasure-map{max-height:71vh;overflow:auto}
+}
+
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 .newsletter-consent{display:flex!important;align-items:flex-start;gap:.55rem;margin:.85rem 0;font-weight:500;line-height:1.4}.newsletter-consent input[type=checkbox]{display:block;width:1.1rem;min-width:1.1rem;min-height:1.1rem;padding:0;margin:.15rem 0 0;accent-color:#825271}.newsletter-consent span{display:block}
