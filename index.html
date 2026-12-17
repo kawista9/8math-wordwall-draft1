@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0">
   <meta name="description" content="Interactive 8th grade math standards system with visual anchor charts, calculator support, and embedded video lessons.">
   <title>8th Grade Math Digital Word Wall</title>
-  <link rel="stylesheet" href="styles.css?v=20261001-search">
+  <link rel="stylesheet" href="styles.css?v=lesson-player-1">
   <link rel="stylesheet" href="8-6c-lab.css?v=20260915-2136-86c-lab">
   <link rel="stylesheet" href="8-7a-lab.css?v=20260919-87a-q17-final-tennis">
   <link rel="stylesheet" href="8-7b-lab.css?v=20260921-87b-cylinder-pi-answers">
@@ -26,12 +26,13 @@
   <link rel="stylesheet" href="8-12c-lab.css?v=20260930-seven-questions">
   <link rel="stylesheet" href="8-12d-lab.css?v=20260930-twenty-questions">
   <link rel="stylesheet" href="8-12g-lab.css?v=20261001-ten-questions">
+  <link rel="stylesheet" href="screen-fit.css?v=20261010-comfort">
 </head>
 <body>
   <header class="app-bar">
     <button class="brand" id="homeButton" type="button" aria-label="Return to all standards">
-      <span class="brand-mark" aria-hidden="true">🧠</span>
-      <span><strong>Myelinated Melanin</strong><small>8th Grade Math</small></span>
+      <img class="brand-mark" src="/brand-logo.svg" alt="Myelinated Melanin logo">
+      <span><strong>Your Digital Learning Wall</strong><small>8th Grade Math</small></span>
     </button>
     <div class="header-actions">
       <span class="quiet-label" id="locationLabel">Standards map</span>
@@ -326,7 +327,8 @@
         </div>
       </div>
       <div class="video-frame-wrap">
-        <iframe id="videoFrame" title="Math video lesson" src="about:blank" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        <video id="lessonVideo" controls controlslist="nodownload" autoplay playsinline preload="metadata" aria-labelledby="videoTitle"></video>
+        <p id="lessonVideoError" class="lesson-video-error" role="alert" hidden>This video could not load. Close the player and try again. If your session expired, <a href="/account?mode=login">sign in again</a>.</p>
       </div>
     </div>
   </dialog>
@@ -364,6 +366,8 @@
   <script src="8-12d-lab.js?v=20260930-two-formulas"></script>
   <script src="8-12g-lab.js?v=20261001-ten-questions"></script>
   <script src="standard-search.js?v=20261001-vocabulary"></script>
-  <script src="app.js?v=20261001-vocabulary"></script>
+  <script src="app.js?v=lesson-player-2"></script>
+  <script src="lesson-fit.js?v=20261010-comfort"></script>
 </body>
 </html>
+

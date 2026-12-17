@@ -21,18 +21,18 @@
       standard: "8.6A",
       resource: "Anchor chart",
       videos: [
-        { title: "Volume of a Cylinder", url: "https://somup.com/cOeIe2Vcjui" },
-        { title: "Area of the Base", url: "https://somup.com/cOeIe0Vcjug" },
-        { title: "Height of the Cylinder", url: "https://somup.com/cOeIezVcjUu" },
-        { title: "V = B × h", url: "https://somup.com/cOeIemVcjU9" },
-        { title: "V = πr²h", url: "https://somup.com/cOeIf4Vcjx4" }
+        { title: "Volume of a Cylinder", url: "./lesson-videos/cOeIe2nZpL6" },
+        { title: "Area of the Base", url: "./lesson-videos/cOeIeZnZpNI" },
+        { title: "Height of the Cylinder", url: "./lesson-videos/cOeIeAnZp85" },
+        { title: "V = B × h", url: "./lesson-videos/cOeIemnZpPm" },
+        { title: "V = πr²h", url: "./lesson-videos/cOeIfanZCVZ" }
       ],
       videoHotspots: [
-        { title: "Volume of a Cylinder", url: "https://somup.com/cOeIe2Vcjui", left: 10.5, top: 15.0, width: 18.5, height: 13.5 },
-        { title: "Area of the Base", url: "https://somup.com/cOeIe0Vcjug", left: 34.5, top: 15.0, width: 19.5, height: 13.5 },
-        { title: "Height of the Cylinder", url: "https://somup.com/cOeIezVcjUu", left: 60.5, top: 15.0, width: 19.0, height: 13.5 },
-        { title: "V = B × h", url: "https://somup.com/cOeIemVcjU9", left: 6.5, top: 31.0, width: 72.0, height: 15.0 },
-        { title: "V = πr²h", url: "https://somup.com/cOeIf4Vcjx4", left: 24.5, top: 77.0, width: 50.5, height: 14.0 }
+        { title: "Volume of a Cylinder", url: "./lesson-videos/cOeIe2nZpL6", left: 10.5, top: 15.0, width: 18.5, height: 13.5 },
+        { title: "Area of the Base", url: "./lesson-videos/cOeIeZnZpNI", left: 34.5, top: 15.0, width: 19.5, height: 13.5 },
+        { title: "Height of the Cylinder", url: "./lesson-videos/cOeIeAnZp85", left: 60.5, top: 15.0, width: 19.0, height: 13.5 },
+        { title: "V = B × h", url: "./lesson-videos/cOeIemnZpPm", left: 6.5, top: 31.0, width: 72.0, height: 15.0 },
+        { title: "V = πr²h", url: "./lesson-videos/cOeIfanZCVZ", left: 24.5, top: 77.0, width: 50.5, height: 14.0 }
       ]
     },
     {
@@ -48,10 +48,10 @@
       standard: "8.6B",
       resource: "Anchor chart",
       videos: [
-        { title: "Build the Cone Volume Formula", url: "https://somup.com/cOeIeMVcjvq" }
+        { title: "Build the Cone Volume Formula", url: "./lesson-videos/cOeIeMnZp9t" }
       ],
       videoHotspots: [
-        { title: "Build the Cone Volume Formula", url: "https://somup.com/cOeIeMVcjvq", left: 6.0, top: 53.5, width: 87.5, height: 38.0 }
+        { title: "Build the Cone Volume Formula", url: "./lesson-videos/cOeIeMnZp9t", left: 6.0, top: 53.5, width: 87.5, height: 38.0 }
       ]
     },
     {
@@ -67,16 +67,16 @@
       standard: "8.6C",
       resource: "Anchor chart",
       videos: [
-        { title: "Legs in the Pythagorean Theorem", url: "https://somup.com/cOeIeRVcjva" },
-        { title: "Hypotenuse in the Pythagorean Theorem", url: "https://somup.com/cOeIfeVcjvN" },
-        { title: "Area Model for the Pythagorean Theorem", url: "https://somup.com/cOeIfTVcjwW" },
-        { title: "Why Use the Pythagorean Theorem?", url: "https://somup.com/cOeIfXVcjwq" }
+        { title: "Legs in the Pythagorean Theorem", url: "./lesson-videos/cOeIeRnZp9W" },
+        { title: "Hypotenuse in the Pythagorean Theorem", url: "./lesson-videos/cOeIfenZpRw" },
+        { title: "Area Model for the Pythagorean Theorem", url: "./lesson-videos/cOeIfOnZCcZ" },
+        { title: "Why Use the Pythagorean Theorem?", url: "./lesson-videos/cOeIfXnZpSa" }
       ],
       videoHotspots: [
-        { title: "Legs in the Pythagorean Theorem", url: "https://somup.com/cOeIeRVcjva", left: 2.30, top: 9.98, width: 5.63, height: 12.61 },
-        { title: "Hypotenuse in the Pythagorean Theorem", url: "https://somup.com/cOeIfeVcjvN", left: 34.56, top: 10.16, width: 5.47, height: 12.26 },
-        { title: "Area Model for the Pythagorean Theorem", url: "https://somup.com/cOeIfTVcjwW", left: 60.61, top: 7.99, width: 6.10, height: 13.66 },
-        { title: "Why Use the Pythagorean Theorem?", url: "https://somup.com/cOeIfXVcjwq", left: 2.99, top: 75.20, width: 5.94, height: 13.31 }
+        { title: "Legs in the Pythagorean Theorem", url: "./lesson-videos/cOeIeRnZp9W", left: 2.30, top: 9.98, width: 5.63, height: 12.61 },
+        { title: "Hypotenuse in the Pythagorean Theorem", url: "./lesson-videos/cOeIfenZpRw", left: 34.56, top: 10.16, width: 5.47, height: 12.26 },
+        { title: "Area Model for the Pythagorean Theorem", url: "./lesson-videos/cOeIfOnZCcZ", left: 60.61, top: 7.99, width: 6.10, height: 13.66 },
+        { title: "Why Use the Pythagorean Theorem?", url: "./lesson-videos/cOeIfXnZpSa", left: 2.99, top: 75.20, width: 5.94, height: 13.31 }
       ]
     },
     {
