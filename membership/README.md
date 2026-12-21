@@ -217,3 +217,9 @@ Before deploying the image upload change:
    ```
 
 3. Deploy the test Worker and confirm a learner can submit an image and the instructor can view it in the question queue. Then deploy production.
+
+## Educator newsletter
+
+The public permanent signup is `/join`. The owner dashboard contains the newsletter list, CSV export and composer; live access stays independent of preregistration. Existing explicit opt-ins are imported from preview and escape-room records; new entries disclose the combined newsletter. Unsubscribes remain suppressed. Learner rosters are not imported.
+
+To enable outbound email, connect a Resend account, verify a sending domain, configure a sender such as `Your Digital Learning Wall <newsletter@your-verified-domain>` in `NEWSLETTER_FROM`, and provide the valid business postal address in `NEWSLETTER_POSTAL_ADDRESS`. Set `RESEND_API_KEY` with `npx wrangler secret put RESEND_API_KEY` and use Worker secrets/variables for the other values. Never commit secrets. The dashboard will not send until all three values are configured. Confirm provider limits and test delivery, unsubscribe, and campaign recovery with a test-only list before mailing subscribers. Sending is owner-confirmed; each accepted email is private and includes an unsubscribe link. Provider acceptance does not guarantee inbox delivery. A campaign with an uncertain batch requires manual provider review rather than automatic retry.

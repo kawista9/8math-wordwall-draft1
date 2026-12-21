@@ -10,6 +10,7 @@ import {page} from './page.mjs';
 import {privacyPage} from './privacy-page.mjs';
 import {termsPage} from './terms-page.mjs';
 import {countPageView,visitorTraffic} from './visitor-traffic.mjs';
+import {publicNewsletter,newsletterAdmin,addNewsletterContact} from './newsletter.mjs';
 import {dashboardPage} from './dashboard-page.mjs';
 import {livePage} from './live-page.mjs';
 import {liveAPI,reconcileBooking} from './live.mjs';
@@ -100,6 +101,7 @@ export default {
  async fetch(req,env,ctx) {
   const url=new URL(req.url), path=url.pathname;
   try {
+   if(['/join','/join/','/newsletter/unsubscribe'].includes(path))return await publicNewsletter(path,req,env);
    if(path==='/escape-room/api') {
     if(req.method!=='POST')return json({error:'Method not allowed.'},405);
     if(!env.ESCAPE_ROOM)return json({error:'The live room is not configured yet.'},503);
@@ -109,7 +111,7 @@ export default {
     const hostAction=['start','pause','resume','correct','incorrect','award','reset','projection','set-live'].includes(payload.action);
     if(hostView||hostAction){if(!sameOrigin(req,env.SITE_URL))return json({error:'Invalid request origin.'},403);const hostUser=await identity(req,env);if(!env.OWNER_USER_ID||hostUser!==env.OWNER_USER_ID)return json({error:'Sign in with the site owner account to use host controls.'},403);headers.set('X-Escape-Host','1');}
     const liveRoom=await env.ESCAPE_ROOM.get(env.ESCAPE_ROOM.idFromName('teacher-escape-room')).fetch(new Request(req,{headers}));
-    if(payload.action==='join'&&liveRoom.ok){try{await saveEscapeRoomContact(env.DB,{email:payload.email,name:payload.name,newsletterOptIn:payload.newsletterOptIn===true});}catch(error){console.error('Escape room contact archive failed',error.name);}}
+    if(payload.action==='join'&&liveRoom.ok){try{await saveEscapeRoomContact(env.DB,{email:payload.email,name:payload.name,newsletterOptIn:payload.newsletterOptIn===true});if(payload.newsletterOptIn===true)await addNewsletterContact(env.DB,{email:payload.email,name:String(payload.name||'').slice(0,70),source:'Live event'});}catch(error){console.error('Escape room contact archive failed',error.name);}}
     return liveRoom;
    }
    if(path==='/escape-room')return Response.redirect(env.SITE_URL+'/escape-room/',308);
@@ -127,7 +129,12 @@ export default {
    if (['/membership-client.js','/roster-csv.mjs','/live-client.js','/live-badge.js','/live-indicator.gif','/brand-logo.svg','/brand.css','/memory-matrix.js','/memory-matrix.css','/pidoku.js','/pidoku.css','/match-lab.js','/match-lab.css','/game-celebration.js','/real-number-challenge.js','/real-number-challenge.css','/order-real-numbers-8-2d.png'].includes(path) && req.method==='GET') return env.ASSETS.fetch(req);
    if (path==='/api/config' && req.method==='GET') return json({publishableKey:env.CLERK_PUBLISHABLE_KEY || '',stripePublishableKey:env.STRIPE_PUBLISHABLE_KEY || '',configured:configured(env)});
    if (['/preview-entry.css','/preview-entry.js'].includes(path) && req.method==='GET')return env.ASSETS.fetch(req);
-   if (env.DB && path.startsWith('/api/preview/'))return await previewAPI(path,req,env);
+   if (env.DB && path.startsWith('/api/preview/')){
+    const signup=path==='/api/preview/start'&&req.method==='POST'?req.clone():null;
+    const response=await previewAPI(path,req,env);
+    if(signup&&response.ok){try{const fields=await signup.formData();if(fields.get('newsletter')==='yes')await addNewsletterContact(env.DB,{email:fields.get('email'),source:'Guided tour'});}catch(error){console.error('Newsletter contact archive failed',error.name);}}
+    return response;
+   }
    if (env.DB && (path==='/preview'||path.startsWith('/preview/')))return await previewAsset(path,req,env);
    if (path==='/account' && req.method==='GET') {
     countPageView(req,env,ctx);
@@ -177,6 +184,10 @@ export default {
    if(path.startsWith('/api/')) {
     if(req.method!=='POST') return json({error:'Method not allowed'},405);
     if(!sameOrigin(req,env.SITE_URL)) return json({error:'Invalid request origin'},403);
+    if(path.startsWith('/api/dashboard/newsletter/')){
+     if(!env.OWNER_USER_ID||user!==env.OWNER_USER_ID)return json({error:'Owner access required.'},403);
+     return await newsletterAdmin(path,req,env);
+    }
     if(path==='/api/dashboard/newsletter-contacts'){
      if(!env.OWNER_USER_ID || user!==env.OWNER_USER_ID)return json({error:'Owner access required.'},403);
      return json(await newsletterContacts(env.DB));
@@ -295,7 +306,7 @@ export default {
    response.headers.set('X-Content-Type-Options','nosniff');
    if(response.headers.get('Content-Type')?.includes('text/html')) {
     if(req.method==='GET' && response.ok && user!==env.OWNER_USER_ID)countPageView(req,env,ctx);
-    return new HTMLRewriter().on('head',{element(el){el.append('<script src="/membership-client.js?v=lesson-session-1" defer></script><script src="/live-badge.js?v=20261014-center-pulse" defer></script>',{html:true});}}).on('body',{element(el){el.append('<footer style="padding:24px;text-align:center"><a href="/privacy" style="color:inherit">Privacy Policy</a> · <a href="/terms" style="color:inherit">Terms of Service</a></footer>',{html:true});}}).on('.header-actions',{element(el){el.prepend('<a href="/live" style="color:inherit;margin-right:12px">Live &amp; past tutorials</a><a href="/account" style="color:inherit;margin-right:12px">My account</a>',{html:true});}}).transform(response);
+    return new HTMLRewriter().on('head',{element(el){el.append('<script src="/membership-client.js?v=lesson-session-1" defer></script><script src="/live-badge.js?v=20261014-center-pulse" defer></script>',{html:true});}}).on('body',{element(el){el.append('<footer style="padding:24px;text-align:center"><a href="/privacy" style="color:inherit">Privacy Policy</a> · <a href="/terms" style="color:inherit">Terms of Service</a></footer>',{html:true});}}).on('.header-actions',{element(el){el.prepend('<a href="/join" style="color:inherit;margin-right:12px">Join educator newsletter</a><a href="/live" style="color:inherit;margin-right:12px">Live &amp; past tutorials</a><a href="/account" style="color:inherit;margin-right:12px">My account</a>',{html:true});}}).transform(response);
    }
    return response;
   } catch(error) {
