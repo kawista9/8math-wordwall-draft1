@@ -58,32 +58,31 @@ function draw(html,view) {
  
  return true;
 }
-const mapStops = [
- [12.5,29,25,12],[37.5,35,75,16],[62.5,22,75,33],[87.5,33,25,38],
- [87.5,67,25,56],[70,77,75,70],[43,81,75,82],[17,74,25,86],[12.5,54,25,53]
-]
-const mapRoutes = [
- ['wide','M 125 290 C 215 305 255 385 375 350 S 535 205 625 220 S 800 265 875 330 C 985 425 965 555 875 670 S 730 805 625 780 S 460 670 375 680 S 188 825 125 720'],
- ['tall','M 250 120 C 430 95 580 190 750 160 C 885 175 890 290 750 330 S 430 395 250 380 C 105 395 120 510 250 560 S 575 650 750 620 C 900 645 900 765 750 800 S 445 900 250 850']
-];
+const mapStops = [[18,13],[50,13],[82,13],[82,44],[50,44],[18,44],[18,75],[50,75],[82,75]];
+const mapRoutes = [['wide','M 180 130 H 820 Q 880 130 880 200 V 370 Q 880 440 820 440 H 180 Q 120 440 120 510 V 680 Q 120 750 180 750 H 820']];
+const jewels=['teal','gold','violet','coral','blue','teal','gold','violet'];
 function board(step,players=null,won=false){
  const route=mapRoutes.map(([layout,path])=>`<svg class="treasure-route ${layout}" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path class="route-outline" d="${path}"/><path class="route-dots" d="${path}"/></svg>`).join('');
- const stopsOnMap=[...stops,['Treasure Found','All eight stations complete']];
+ const stopsOnMap=[...stops,['Escape Door','All eight stations complete']];
  const markers=stopsOnMap.map(([name,description],index)=>{
-  const [x,y,mx,my]=mapStops[index];
+  const [x,y]=mapStops[index];
   const current=!players && index===step && index<stops.length;
   const completed=!players && index<step;
   const me=room?.me;
   const atStop=players?players.filter(person=>person.step===index):step===index&&me?[me]:[];
   const names=atStop.map(person=>person.name).join(', ');
   const crew=atStop.length?`<span class="map-crew" aria-label="${safe(names)}" title="${safe(names)}">${atStop.slice(0,4).map(person=>avatar(person.avatar,person.name)).join('')}${atStop.length>4?`<span class="map-more">+${atStop.length-4}</span>`:''}</span>`:'';
-  const medal=index===stops.length?'✦':completed?'✓':index+1;
+  const finish=index===stops.length;
+  const unlocked=finish&&(completed||step===stops.length||atStop.length>0);
+  const locked=!players&&!current&&!completed&&!unlocked;
+  const art=finish?(unlocked?'door-open':'door'):jewels[index];
+  const status=finish?(unlocked?'Escaped':'Exit'):completed?'Complete':current?(won?'Video unlocked':'Play challenge'):players?'Station '+(index+1):'Locked';
   const label=current?`${name}. ${won?'Video unlocked':description}`:name;
-  const marker=`<span class="map-medal">${medal}</span><span class="map-label">${name}${current&&won?'<small>Video unlocked</small>':''}</span>${crew}`;
-  return `<li class="map-stop ${current?'map-current':''} ${completed?'map-complete':''} ${index===stops.length?'map-finish':''}" style="--x:${x}%;--y:${y}%;--mx:${mx}%;--my:${my}%">${current?`<button type="button" class="map-pin" data-action="stop" aria-current="step" aria-label="${safe(label)}">${marker}</button>`:`<div class="map-pin" ${completed?'aria-label="'+safe(name)+', complete"':''}>${marker}</div>`}</li>`;
+  const marker=`<span class="map-art"><img class="map-jewel" src="/escape-room/art/${art}.webp" alt="" draggable="false">${!finish?`<span class="map-number">${completed?'✓':index+1}</span>`:''}${locked&&!finish?'<img class="map-lock" src="/escape-room/art/lock.webp" alt="">':''}</span><span class="map-label">${name}<small>${status}</small></span>${crew}`;
+  return `<li class="map-stop ${current?'map-current':''} ${completed?'map-complete':''}  ${finish?'map-finish':''} ${unlocked?'map-escaped':''} ${locked?'map-locked':''}" style="--x:${x}%;--y:${y}%">${current?`<button type="button" class="map-pin" data-action="stop" aria-current="step" aria-label="${safe(label)}">${marker}</button>`:`<div class="map-pin" ${completed?'aria-label="'+safe(name)+', complete"':''}>${marker}</div>`}</li>`;
  }).join('');
- const roster=players?.length?`<details class="map-roster"><summary>See all explorers and their stops</summary><ul>${players.map(person=>`<li>${avatar(person.avatar)} <strong>${safe(person.name)}</strong> <span>· ${stopsOnMap[person.step]?.[0]??'Treasure Found'}</span></li>`).join('')}</ul></details>`:'';
- return `<div class="treasure-map" role="region" aria-label="Treasure island pathway">${route}<ol class="map-stops">${markers}</ol></div>${roster}`;
+ const roster=players?.length?`<details class="map-roster"><summary>See all explorers and their stops</summary><ul>${players.map(person=>`<li>${avatar(person.avatar)} <strong>${safe(person.name)}</strong> <span>· ${stopsOnMap[person.step]?.[0]??'Escape Door'}</span></li>`).join('')}</ul></details>`:'';
+ return `<div class="treasure-map" role="region" aria-label="Escape room pathway">${route}<ol class="map-stops">${markers}</ol></div>${roster}`;
 }
 function render() {
  if(isHost){renderHost();return;}
@@ -109,14 +108,14 @@ function render() {
  prizeScreen.hidden=true;
  screen.hidden=false;
  if(room.phase==='lobby'){
-  draw(`<section class="panel"><div class="panel-head"><h2>Waiting for the host</h2><span class="pill">${avatar(me.avatar)} ${safe(me.name)}</span></div>
-  <p class="subtle">Try a practice round while everyone joins.</p><div class="toolbar">${games.map((name,index)=>button(name,'practice:'+index,'ghost')).join('')}</div>
+  draw(`<section class="panel"><div class="panel-head"><h2>The waiting chamber</h2><span class="pill">${avatar(me.avatar)} ${safe(me.name)}</span></div>
+  <p class="subtle">Warm up with a practice challenge while the host prepares the room.</p><div class="toolbar">${games.map((name,index)=>button(name,'practice:'+index,'ghost')).join('')}</div>
   <div id="practice"></div><h3 style="margin-top:1.5rem">Your pathway</h3>${board(-1)}</section>`,'lobby');
   if(practice!==null && !screen.querySelector('.game-body')) renderGame(screen.querySelector('#practice'),practice,true);
   return;
  }
  if(me.step>=stops.length){
-  draw(`<section class="panel"><h2>You escaped!</h2><p>You unlocked all eight stations of the workshop.</p>${board(me.step)}</section>`,'finished');return;
+  draw(`<section class="panel completion"><div class="completion-heading"><img src="/escape-room/art/door-open.webp" alt=""><div><p class="kicker">ALL EIGHT STATIONS UNLOCKED</p><h2>You escaped!</h2><p>You unlocked all eight stations of the workshop.</p></div></div>${board(me.step)}</section>`,'finished');return;
  }
  const id='live:'+me.step+':'+me.won+':'+openStop;
  const stop=stops[me.step];
@@ -276,3 +275,4 @@ document.querySelector('main').addEventListener('click',async event=>{
 poll();
 setInterval(poll,1000);
 window.addEventListener('storage',poll);
+
