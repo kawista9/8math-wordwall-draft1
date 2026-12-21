@@ -78,3 +78,74 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 .newsletter-consent{display:flex!important;align-items:flex-start;gap:.55rem;margin:.85rem 0;font-weight:500;line-height:1.4}.newsletter-consent input[type=checkbox]{display:block;width:1.1rem;min-width:1.1rem;min-height:1.1rem;padding:0;margin:.15rem 0 0;accent-color:#825271}.newsletter-consent span{display:block}
+
+
+/* Unlock the Classroom — illustrated chamber, original workshop mechanics. */
+:root{color-scheme:dark;--navy:#090f23;--navy2:#142643;--ink:#f7f1df;--gold:#f6c76e;--paper:#0c162b;--line:#30425c;--muted:#bdcbdc;--teal:#6fe8db;background:#080f20;color:var(--ink)}
+body{background:radial-gradient(ellipse at 85% 3%,#291646 0,transparent 33%),radial-gradient(ellipse at 12% 35%,#0c3344 0,transparent 38%),#080f20;min-height:100vh}
+header{background:#080f20db;border-color:#a07a373d;position:relative;color:#f8f1de}
+header #connection{background:#173b43;border:1px solid #4da6a1;color:#b8fff0;border-radius:99px;padding:.3rem .7rem;white-space:nowrap}
+.brand-icon{color:#f6c76e}
+main{max-width:1280px}
+.hero{min-height:420px;background:linear-gradient(90deg,#080e22eb 3%,#0a1731c7 48%,#0a173125 100%),url('/escape-room/art/chamber.webp') center 46%/cover;border:1px solid #c69b5060;box-shadow:0 20px 64px #0207168c,inset 0 0 80px #02061780;padding:clamp(1.5rem,5vw,4rem);isolation:isolate}
+.hero-copy{max-width:63%;z-index:2}.hero h1{font:700 clamp(3rem,7vw,6.2rem)/.95 Georgia,serif;letter-spacing:-.055em;color:#fff8e7;text-shadow:0 5px 22px #030819}
+.hero h1 span{color:#ffd88c;text-shadow:0 0 24px #d28e3655}
+.hero p:not(.kicker){font-size:clamp(1rem,1.4vw,1.18rem);max-width:43ch;color:#dce5ee}
+.kicker{color:#ffd98e;letter-spacing:.15em}
+.hero-tags{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:1.35rem}
+.hero-tags span{font-size:.79rem;color:#e7fff8;background:#0e303eaa;border:1px solid #63c9bc5c;border-radius:30px;padding:.4rem .75rem;font-weight:650}
+.hero-art{position:relative;min-width:0;width:37%;min-height:300px;align-self:stretch;display:block;isolation:isolate}
+.hero-door{position:absolute;inset:1% 0 auto auto;width:83%;height:87%;object-fit:contain;filter:drop-shadow(0 0 18px #28b3b85d);animation:door-glow 4s ease-in-out infinite alternate}
+.hero-key{position:absolute;width:55%;bottom:18%;left:-13%;filter:drop-shadow(0 5px 11px #eec46a82);transform:rotate(-15deg);animation:key-hover 4s ease-in-out infinite}
+.hero-stones{position:absolute;display:flex;align-items:center;justify-content:center;bottom:0;left:6%;right:0;gap:0;filter:drop-shadow(0 5px 8px #0009)}
+.hero-stones img{width:36%;height:auto;object-fit:contain;transform:translateY(10px)}
+.hero-stones img:nth-child(2){transform:translateY(-8px)}.hero-stones img:nth-child(3){transform:translateY(-24px)}
+@keyframes door-glow{to{filter:drop-shadow(0 0 28px #25f4df8c)}}@keyframes key-hover{50%{transform:translateY(-13px) rotate(-10deg)}}
+.notice{color:#f9e6b8;background:#332a23;border:1px solid #a57b3d70;border-radius:12px;font-size:.91rem}.notice a{color:#ffdc8f}
+.panel{background:linear-gradient(145deg,#17253ce8,#0f192de8);border:1px solid #39485f;box-shadow:0 12px 30px #03081666;color:#f7f1df;border-radius:20px}
+.panel h2,.panel h3{color:#fff1d1;font-family:Georgia,serif;letter-spacing:-.025em}
+.panel h2{font-weight:700}.subtle,.map-roster{color:#bdcbdc}
+.panel a:not(.btn){color:#a0eee2}input{background:#081729;color:#fff;border-color:#66768c}
+input:focus{border-color:#6edccc}.btn{background:#1a304b;color:#f8f4e7;border-color:#4c627f}
+.btn.gold{background:linear-gradient(165deg,#ffe4a0,#e9b253 75%,#d49639);border-color:#ffdf96;color:#23190b;box-shadow:0 3px 0 #805923}
+.btn.ghost{color:#dce9f6;border-color:#537089;background:#12243b}
+.btn:hover:not(:disabled){filter:brightness(1.12)}
+.animal-choice{color:#dfe8f6;background:#111e34;border-color:#41546a;min-height:58px}.animal-choice[aria-pressed=true]{color:#251903;background:linear-gradient(#ffe7aa,#eab45c);border-color:#ffebbb}
+.avatar{background:#fff3cd;color:#1c2940}
+.prizes span,.pill{background:#213b46;color:#ddfff6;border:1px solid #4e807e}
+.pause{background:linear-gradient(#0b182adc,#10152a9c),url('/escape-room/art/chamber.webp') center/cover}
+.pause h2{color:#ffd98e}
+.treasure-map{aspect-ratio:auto;height:660px;background:#09162c url('/escape-room/art/chamber.webp') center/cover;border:1px solid #b28a487d;box-shadow:inset 0 0 50px #020611b5;overflow:hidden}
+.treasure-map::before{background:radial-gradient(ellipse at center,#07182a55,#06102535);transform:none}
+.route-outline{stroke:#6f502e;stroke-width:9;stroke-opacity:.85}.route-dots{stroke:#ffda81;stroke-width:3;stroke-dasharray:3 12;animation:route-flow 18s linear infinite}
+@keyframes route-flow{to{stroke-dashoffset:-150}}
+.map-stop{width:29%;transform:translate(-50%,-45px)}
+.map-pin{display:flex;position:relative;color:#fff;gap:.2rem;align-items:center;text-decoration:none}
+.map-art{width:clamp(88px,12vw,145px);height:103px;display:grid;place-items:center;position:relative;isolation:isolate;flex-shrink:0}
+.map-jewel{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 7px 6px #000b)}
+.map-number{position:absolute;top:30%;left:50%;transform:translateX(-50%);color:white;font-size:1.3rem;font-weight:900;text-shadow:0 2px 4px #000,0 0 7px #000;line-height:1}
+.map-lock{position:absolute;width:38%;height:64%;object-fit:contain;right:-4%;bottom:0;filter:drop-shadow(0 3px 5px #000a)}
+.map-locked .map-jewel{filter:saturate(.68) brightness(.82) drop-shadow(0 7px 6px #0009)}
+.map-label{background:#081426ed;border:1px solid #ac854e96;color:#fff3d8;font-size:.96rem;line-height:1.13;padding:.36rem .7rem;text-shadow:0 1px 2px #000;box-shadow:0 4px 12px #0008}
+.map-label small{font-size:.73rem;color:#cbd7e7;margin:.2rem 0 0;font-weight:600}
+.map-current .map-art{animation:active-jewel 2s ease-in-out infinite alternate}
+@keyframes active-jewel{to{filter:drop-shadow(0 0 16px #fce199d9);transform:translateY(-4px)}}
+.map-current .map-label{background:linear-gradient(#ffe9b0,#f7c665);color:#2b1a05;border:1px solid #fff0bb;text-shadow:none}.map-current .map-label small{color:#543608}
+.map-complete .map-label,.map-escaped .map-label{color:#c5fff0;background:#113a3c;border-color:#64c8a6}
+.map-complete .map-number{color:#e2ffdb}.map-finish .map-art{height:116px;width:115px}.map-escaped .map-jewel{filter:drop-shadow(0 0 15px #ffcd6eb0)}
+.map-crew{position:relative;padding:.14rem .3rem;background:#0a182e;border:1px solid #bb985b;max-width:100%}.map-crew .avatar{color:#152338}
+.map-current button:hover .map-art{filter:drop-shadow(0 0 18px #ffdb85)}
+.completion-heading{display:flex;align-items:center;gap:1rem}.completion-heading img{width:110px;filter:drop-shadow(0 0 20px #f0b859)}
+.completion-heading h2{font-size:clamp(2rem,5vw,3.5rem);color:#ffdd8c}
+.compact .hero,.projection .hero{min-height:0;background-position:center 40%}.compact .hero-copy,.projection .hero-copy{max-width:100%}
+.projection .hero-tags,.compact .hero-tags{display:none}.projection .treasure-map{height:clamp(590px,71vh,660px);max-height:none}
+footer{color:#aabbd0}
+@media(max-width:720px){.hero{min-height:350px;padding:1.5rem}.hero-copy{max-width:62%}.hero h1{font-size:clamp(2.7rem,8vw,4.2rem)}.hero-art{display:block;min-height:240px;width:38%}.hero-tags span{font-size:.72rem}.map-art{width:100px;height:86px}}
+@media(max-width:630px){
+ main{padding:.85rem .75rem 0}.hero{min-height:0;display:flex;flex-direction:column;align-items:stretch;padding:1.4rem 1.15rem 0;background:linear-gradient(180deg,#081226dc,#0a17313d),url('/escape-room/art/chamber.webp') center/cover}.hero-copy{max-width:100%}.hero h1{font-size:clamp(2.7rem,11vw,4.3rem);margin:.35rem 0 .85rem}.hero p:not(.kicker){font-size:1rem;max-width:35ch}.hero-art{display:block;min-height:185px;width:100%;height:185px;margin-top:.8rem}.hero-door{width:50%;right:10%;height:90%}.hero-key{width:38%;left:9%;bottom:23%}.hero-stones{left:20%;right:21%;bottom:5px}.hero-stones img{width:36%}.hero-tags{gap:.3rem;margin-top:.85rem}.hero-tags span{padding:.3rem .55rem}
+ .panel{padding:1rem}.treasure-map{height:auto;min-height:0;background:#09162c url('/escape-room/art/chamber.webp') center top/100% auto repeat-y;overflow:visible}
+ .treasure-map::before{background:#07162c57}.map-stops{padding:.65rem;gap:.15rem}.map-stops::before{left:3.1rem;top:2.7rem;bottom:3rem;border-left:3px dashed #e6be6d99}.map-stop{width:auto;transform:none}
+ .map-pin{min-height:82px;flex-direction:row;gap:.5rem;justify-content:flex-start;flex-wrap:nowrap}.map-art{width:78px;height:75px;flex:0 0 78px}.map-finish .map-art{height:78px;width:78px}.map-number{font-size:1rem;top:31%}.map-label{flex:1;min-width:0;font-size:.93rem;padding:.52rem .55rem;white-space:normal;line-height:1.2}.map-label small{font-size:.74rem;padding-top:.05rem}.map-crew{flex:0 0 auto;max-width:65px;flex-wrap:wrap;gap:1px}.map-crew .avatar{width:21px;height:21px;font-size:.8rem}.map-lock{width:35%;right:0}.projection .treasure-map{height:auto;max-height:none}
+ .compact .hero,.projection .hero{padding:1.2rem}.compact .hero-art,.projection .hero-art{display:none}
+}
+@media(prefers-reduced-motion:reduce){.hero-door,.hero-key,.route-dots,.map-current .map-art{animation:none!important}}
