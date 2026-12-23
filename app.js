@@ -1,6 +1,6 @@
 (() => {
   const groups = window.WORD_WALL_DATA || [];
-  const state = { group: null, pageIndex: 0, activeStandard: null, labOpen: false, labStandard: null };
+  const state = { group: null, pageIndex: 0, activeStandard: null, labOpen: false, labStandard: null, assessmentOpen: false };
   const STORAGE_KEY = "mww-progress-v1";
   const VIDEO_TITLES = {
     "./lesson-videos/cOfO6KnOkoC": "Orientation: What Does It Mean?",
@@ -342,7 +342,7 @@
       const button = document.createElement("button");
       button.type = "button";
       button.className = "resource-tab";
-      button.classList.toggle("is-active", !state.labOpen && index === state.pageIndex);
+      button.classList.toggle("is-active", !state.labOpen && !state.assessmentOpen && index === state.pageIndex);
       button.textContent = page.resource;
       button.addEventListener("click", () => setPage(index));
       container.append(button);
@@ -355,6 +355,15 @@
       labButton.textContent = "▶ Interactive lab";
       labButton.addEventListener("click", () => showStandardLab(state.activeStandard));
       container.append(labButton);
+    }
+    if (state.activeStandard === "8.2A") {
+      const assessmentButton = document.createElement("button");
+      assessmentButton.type = "button";
+      assessmentButton.className = "resource-tab lab-resource-tab";
+      assessmentButton.classList.toggle("is-active", state.assessmentOpen);
+      assessmentButton.textContent = "Diagnostic assessment";
+      assessmentButton.addEventListener("click", show82AAssessment);
+      container.append(assessmentButton);
     }
   }
 
@@ -444,6 +453,7 @@
   }
 
   function renderPage() {
+    hide82AAssessment();
     const page = state.group.pages[state.pageIndex];
     document.body.classList.remove("lab-is-open");
     openWhiteboardButton.hidden = true;
@@ -468,8 +478,69 @@
     renderProgress();
   }
 
+  let assessmentAssetLoading = false;
+  function hide82AAssessment() {
+    state.assessmentOpen = false;
+    const panel = document.getElementById("diagnostic82A");
+    if (panel) panel.hidden = true;
+  }
+
+  function show82AAssessment() {
+    if (state.activeStandard !== "8.2A") return;
+    if (whiteboardState.open) closeWhiteboard();
+    document.body.classList.remove("lab-is-open");
+    openWhiteboardButton.hidden = true;
+    state.labOpen = false;
+    state.labStandard = null;
+    state.assessmentOpen = true;
+    lessonViewer.hidden = true;
+    transformLab.hidden = true;
+    standardsLab.hidden = true;
+    $("#videoShelf").hidden = true;
+    lessonNavigation.hidden = true;
+    $("#pageKicker").textContent = "8.2A";
+    $("#pageTitle").textContent = "Diagnostic assessment";
+    $("#pageCount").textContent = "Practice and evidence";
+    let panel = document.getElementById("diagnostic82A");
+    if (!panel) {
+      panel = document.createElement("section");
+      panel.id = "diagnostic82A";
+      panel.setAttribute("aria-label", "8.2A diagnostic assessment");
+      panel.style.cssText = "width:100%;min-width:0;";
+      standardsLab.before(panel);
+    }
+    panel.hidden = false;
+    function mount() {
+      if (panel.querySelector("iframe")) return;
+      const frame = document.createElement("iframe");
+      frame.title = "8.2A diagnostic assessment";
+      frame.setAttribute("sandbox", "allow-scripts allow-downloads");
+      frame.style.cssText = "display:block;width:100%;min-width:0;height:850px;border:0;border-radius:12px;background:#f5f6f8;";
+      window.addEventListener("message", event => {
+        if (event.source !== frame.contentWindow || event.data?.type !== "ydlw-82a-height") return;
+        const h = Number(event.data.height);
+        if (Number.isFinite(h) && h > 0) frame.style.height = Math.ceil(Math.min(16000, Math.max(260, h))) + "px";
+      });
+      frame.srcdoc = window.YDLW82AAssessmentDocument;
+      panel.replaceChildren(frame);
+    }
+    if (window.YDLW82AAssessmentDocument) mount();
+    else if (!assessmentAssetLoading) {
+      assessmentAssetLoading = true;
+      panel.textContent = "Loading diagnostic assessment…";
+      const script = document.createElement("script");
+      script.src = "./assessment-82a.js?v=20261222-1";
+      script.onload = () => { assessmentAssetLoading = false; if (window.YDLW82AAssessmentDocument) mount(); else panel.textContent = "Assessment could not load. Please refresh and try again."; };
+      script.onerror = () => { assessmentAssetLoading = false; script.remove(); panel.textContent = "Assessment could not load. Select the assessment tab to retry."; };
+      document.head.append(script);
+    }
+    renderResourceTabs();
+    panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
   function showStandardLab(standard) {
     if (!LABS[standard]) return;
+    hide82AAssessment();
     document.body.classList.add("lab-is-open");
     openWhiteboardButton.hidden = false;
     state.labOpen = true;
@@ -492,6 +563,7 @@
   }
 
   function showTransformationLab() {
+    hide82AAssessment();
     state.labOpen = true;
     lessonViewer.hidden = true;
     $("#videoShelf").hidden = true;
@@ -521,6 +593,7 @@
   }
 
   function goHome() {
+    hide82AAssessment();
     if (whiteboardState.open) closeWhiteboard();
     document.body.classList.remove("lab-is-open");
     openWhiteboardButton.hidden = true;
