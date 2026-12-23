@@ -27,7 +27,7 @@ export function roomResponse(state, request, authorized) {
   if(authorized) {
    response.players=state.players.map(({id,name,email,avatar,step,won,newsletterOptIn,newsletterPrompted})=>
     action==='projection'?{name,avatar,step}:{id,name,email,avatar,step,won,newsletterOptIn,newsletterPrompted});
-   if(action==='projection') return ok(response);
+   if(action==='projection') { response.hands=state.hands.map(hand=>({name:state.players.find(person=>person.id===hand.id)?.name||'Participant',result:hand.result})); return ok(response); }
    response.hands=state.hands;
    response.awards=state.awards;
    response.remaining=prizes.map(([,count],index)=>count-state.awards.filter(award=>award.prize===index).length);
