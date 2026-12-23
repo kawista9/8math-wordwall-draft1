@@ -165,7 +165,7 @@ function renderHost(){
  const {phase,players,hands,awards,remaining}=room;
  if(mode==='project'){
   draw(`<section class="panel ${phase==='prize'?'pause':''}"><h2>${phase==='prize'?'Prize Time!':'Live pathway'}</h2>
-  ${phase==='prize'?'<p>Listen for the host’s question.</p>':`<p class="subtle">${players.length} registered</p>${board(null,players)}`}</section>`,JSON.stringify([phase,players.map(({name,avatar,step})=>[name,avatar,step])]));
+  ${phase==='prize'?`<p>The game ranked hands in the order they arrived:</p>${hands.length?`<ol class="queue">${hands.map((hand,index)=>`<li><span class="pill">#${index+1}</span><strong>${safe(hand.name)}</strong><span>${hand.result==='waiting'?'In line':hand.result==='correct'?'Winner': 'Passed'}</span></li>`).join('')}</ol>`:'<p>Waiting for raised hands.</p>'}`:`<p class="subtle">${players.length} registered</p>${board(null,players)}`}</section>`,JSON.stringify([phase,players.map(({name,avatar,step})=>[name,avatar,step])]));
   return;
  }
  const person=id=>players.find(player=>player.id===id);
