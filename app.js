@@ -356,13 +356,13 @@
       labButton.addEventListener("click", () => showStandardLab(state.activeStandard));
       container.append(labButton);
     }
-    if (state.activeStandard === "8.2A") {
+    if (["8.2A", "8.2B"].includes(state.activeStandard)) {
       const assessmentButton = document.createElement("button");
       assessmentButton.type = "button";
       assessmentButton.className = "resource-tab lab-resource-tab";
       assessmentButton.classList.toggle("is-active", state.assessmentOpen);
       assessmentButton.textContent = "Diagnostic assessment";
-      assessmentButton.addEventListener("click", show82AAssessment);
+      assessmentButton.addEventListener("click", () => showDiagnosticAssessment(state.activeStandard));
       container.append(assessmentButton);
     }
   }
@@ -453,7 +453,7 @@
   }
 
   function renderPage() {
-    hide82AAssessment();
+    hideDiagnosticAssessment();
     const page = state.group.pages[state.pageIndex];
     document.body.classList.remove("lab-is-open");
     openWhiteboardButton.hidden = true;
@@ -478,15 +478,23 @@
     renderProgress();
   }
 
-  let assessmentAssetLoading = false;
-  function hide82AAssessment() {
+  const assessmentConfigs = {
+    "8.2A": { id: "diagnostic82A", key: "YDLW82AAssessmentDocument", asset: "./assessment-82a.js?v=20261222-1", heightType: "ydlw-82a-height" },
+    "8.2B": { id: "diagnostic82B", key: "YDLW82BAssessmentDocument", asset: "./assessment-82b.js?v=20261223-r2", heightType: "ydlw-82b-height" }
+  };
+  const assessmentAssetLoading = new Set();
+  function hideDiagnosticAssessment() {
     state.assessmentOpen = false;
-    const panel = document.getElementById("diagnostic82A");
-    if (panel) panel.hidden = true;
+    for (const config of Object.values(assessmentConfigs)) {
+      const panel = document.getElementById(config.id);
+      if (panel) panel.hidden = true;
+    }
   }
 
-  function show82AAssessment() {
-    if (state.activeStandard !== "8.2A") return;
+  function showDiagnosticAssessment(standard) {
+    const config = assessmentConfigs[standard];
+    if (!config || state.activeStandard !== standard) return;
+    hideDiagnosticAssessment();
     if (whiteboardState.open) closeWhiteboard();
     document.body.classList.remove("lab-is-open");
     openWhiteboardButton.hidden = true;
@@ -498,14 +506,14 @@
     standardsLab.hidden = true;
     $("#videoShelf").hidden = true;
     lessonNavigation.hidden = true;
-    $("#pageKicker").textContent = "8.2A";
+    $("#pageKicker").textContent = standard;
     $("#pageTitle").textContent = "Diagnostic assessment";
     $("#pageCount").textContent = "Practice and evidence";
-    let panel = document.getElementById("diagnostic82A");
+    let panel = document.getElementById(config.id);
     if (!panel) {
       panel = document.createElement("section");
-      panel.id = "diagnostic82A";
-      panel.setAttribute("aria-label", "8.2A diagnostic assessment");
+      panel.id = config.id;
+      panel.setAttribute("aria-label", `${standard} diagnostic assessment`);
       panel.style.cssText = "width:100%;min-width:0;";
       standardsLab.before(panel);
     }
@@ -513,25 +521,25 @@
     function mount() {
       if (panel.querySelector("iframe")) return;
       const frame = document.createElement("iframe");
-      frame.title = "8.2A diagnostic assessment";
+      frame.title = `${standard} diagnostic assessment`;
       frame.setAttribute("sandbox", "allow-scripts allow-downloads");
       frame.style.cssText = "display:block;width:100%;min-width:0;height:850px;border:0;border-radius:12px;background:#f5f6f8;";
       window.addEventListener("message", event => {
-        if (event.source !== frame.contentWindow || event.data?.type !== "ydlw-82a-height") return;
+        if (event.source !== frame.contentWindow || event.data?.type !== config.heightType) return;
         const h = Number(event.data.height);
         if (Number.isFinite(h) && h > 0) frame.style.height = Math.ceil(Math.min(16000, Math.max(260, h))) + "px";
       });
-      frame.srcdoc = window.YDLW82AAssessmentDocument;
+      frame.srcdoc = window[config.key];
       panel.replaceChildren(frame);
     }
-    if (window.YDLW82AAssessmentDocument) mount();
-    else if (!assessmentAssetLoading) {
-      assessmentAssetLoading = true;
+    if (window[config.key]) mount();
+    else if (!assessmentAssetLoading.has(standard)) {
+      assessmentAssetLoading.add(standard);
       panel.textContent = "Loading diagnostic assessment…";
       const script = document.createElement("script");
-      script.src = "./assessment-82a.js?v=20261222-1";
-      script.onload = () => { assessmentAssetLoading = false; if (window.YDLW82AAssessmentDocument) mount(); else panel.textContent = "Assessment could not load. Please refresh and try again."; };
-      script.onerror = () => { assessmentAssetLoading = false; script.remove(); panel.textContent = "Assessment could not load. Select the assessment tab to retry."; };
+      script.src = config.asset;
+      script.onload = () => { assessmentAssetLoading.delete(standard); if (window[config.key]) mount(); else panel.textContent = "Assessment could not load. Please refresh and try again."; };
+      script.onerror = () => { assessmentAssetLoading.delete(standard); script.remove(); panel.textContent = "Assessment could not load. Select the assessment tab to retry."; };
       document.head.append(script);
     }
     renderResourceTabs();
@@ -540,7 +548,7 @@
 
   function showStandardLab(standard) {
     if (!LABS[standard]) return;
-    hide82AAssessment();
+    hideDiagnosticAssessment();
     document.body.classList.add("lab-is-open");
     openWhiteboardButton.hidden = false;
     state.labOpen = true;
@@ -563,7 +571,7 @@
   }
 
   function showTransformationLab() {
-    hide82AAssessment();
+    hideDiagnosticAssessment();
     state.labOpen = true;
     lessonViewer.hidden = true;
     $("#videoShelf").hidden = true;
@@ -593,7 +601,7 @@
   }
 
   function goHome() {
-    hide82AAssessment();
+    hideDiagnosticAssessment();
     if (whiteboardState.open) closeWhiteboard();
     document.body.classList.remove("lab-is-open");
     openWhiteboardButton.hidden = true;
