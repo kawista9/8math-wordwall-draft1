@@ -7,6 +7,7 @@ await mkdir(out, { recursive: true });
 for (const name of await readdir(root)) {
  if (name === 'assets' || /\.(html|js|css)$/.test(name)) await cp(path.join(root,name),path.join(out,name),{recursive:true});
 }
+await cp(path.join(root,'membership/diagnostic'),path.join(out,'diagnostic'),{recursive:true});
 await cp(path.join(root,'membership/escape-room/public'),path.join(out,'escape-room'),{recursive:true});
 await cp(path.join(root,'membership/roster-csv.mjs'),path.join(out,'roster-csv.mjs'));
 await cp(path.join(root,'membership/client.js'),path.join(out,'membership-client.js'));
@@ -34,4 +35,5 @@ async function inspect(dir) {
 }
 await inspect(out);
 console.log('Built protected word wall assets.');
+
 

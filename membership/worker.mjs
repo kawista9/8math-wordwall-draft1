@@ -162,7 +162,7 @@ export default {
    const user=await identity(req,env);
    if (!user) {
     if(path.startsWith('/api/')) return json({error:'Please sign in.'},401);
-    if(req.headers.get('sec-fetch-dest')==='document' || path==='/' || path==='/index.html') return Response.redirect(`${env.SITE_URL}/account`,302);
+    if(req.headers.get('sec-fetch-dest')==='document' || path==='/' || path==='/index.html' || path==='/diagnostic' || path==='/diagnostic/' || path==='/diagnostic/index.html') return Response.redirect(`${env.SITE_URL}/account`,302);
     return json({error:'Sign in required'},401);
    }
    if(path==='/dashboard' && req.method==='GET'){
@@ -297,6 +297,13 @@ export default {
     if(req.headers.get('sec-fetch-dest')==='document' || path==='/' || path==='/index.html') return Response.redirect(`${env.SITE_URL}/account`,302);
     return json({error:'An active membership is required.'},403);
    }
+   const diagnosticRoute=path==='/diagnostic'||path.startsWith('/diagnostic/');
+   const teacherDiagnostic= /^\/diagnostic\/teacher(?:\.html|\.js|\.css)?\/?$/.test(path);
+   let diagnosticTeacher=false;
+   if(teacherDiagnostic){
+    diagnosticTeacher=user===env.OWNER_USER_ID||await teacherActive(user,env);
+    if(!diagnosticTeacher)return json({error:'Teacher membership is required for the sample teacher dashboard.'},403);
+   }
    const lessonVideo=await serveLessonVideo(req,env.LESSON_VIDEOS);
    if(lessonVideo)return lessonVideo;
    const asset=await env.ASSETS.fetch(req);
@@ -305,6 +312,11 @@ export default {
    response.headers.set('Vary','Cookie, Authorization');
    response.headers.set('X-Content-Type-Options','nosniff');
    if(response.headers.get('Content-Type')?.includes('text/html')) {
+    if(diagnosticRoute && response.ok){
+     diagnosticTeacher=diagnosticTeacher || user===env.OWNER_USER_ID || await teacherActive(user,env);
+     const accountScope=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ydlw-diagnostic-v1:'+user))),b=>b.toString(16).padStart(2,'0')).join('');
+     return new HTMLRewriter().on('head',{element(el){el.append('<script src="/membership-client.js?v=lesson-session-1" defer></script>',{html:true});}}).on('body',{element(el){el.setAttribute('data-diagnostic-account',accountScope);el.setAttribute('data-diagnostic-teacher',diagnosticTeacher?'1':'0');}}).transform(response);
+    }
     if(req.method==='GET' && response.ok && user!==env.OWNER_USER_ID)countPageView(req,env,ctx);
     return new HTMLRewriter().on('head',{element(el){el.append('<script src="/membership-client.js?v=lesson-session-1" defer></script><script src="/live-badge.js?v=20261014-center-pulse" defer></script>',{html:true});}}).on('body',{element(el){el.append('<footer style="padding:24px;text-align:center"><a href="/privacy" style="color:inherit">Privacy Policy</a> · <a href="/terms" style="color:inherit">Terms of Service</a></footer>',{html:true});}}).on('.header-actions',{element(el){el.prepend('<a href="/join" style="color:inherit;margin-right:12px">Join educator newsletter</a><a href="/live" style="color:inherit;margin-right:12px">Live &amp; past tutorials</a><a href="/account" style="color:inherit;margin-right:12px">My account</a>',{html:true});}}).transform(response);
    }
@@ -316,4 +328,5 @@ export default {
   }
  }
 };
+
 
