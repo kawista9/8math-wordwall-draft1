@@ -1,7 +1,7 @@
 /* 8.4A approved bank: shared standard selection, independent evidence, and full-format practice. */
 (function(){
 'use strict';
-const E=window.Slope84, STD='8.4A', url='slope/index.html';
+const definitions={'8.4A':{engine:window.Slope84,title:'Slope and similar right triangles',url:'slope/index.html'},'8.4B':{engine:window.Proportion84,title:'Proportional relationships and slope',url:'proportional/index.html'}};
 const actions=[
  'Choose two distinct points on the same line and check that both point pairs give the same slope.',
  'Compare the slopes of the hypotenuses of differently sized right triangles on the same line.',
@@ -12,35 +12,48 @@ const actions=[
  'Calculate the actual slope first, then verify each ratio against it.',
  'Calculate the slope from the given line and test candidate endpoints using the given on-line point.'
 ];
-stds.push([STD,'Slope and similar right triangles']);
-catalog[STD]=E.groups.map(g=>g[1]);
-topics[STD]=E.groups.map((g,i)=>({skill:g[1].toLowerCase(),action:actions[i],teacher:actions[i]+' Ask the learner to explain how they know.'}));
-reportShort[STD]=E.groups.map(g=>g[1]);
+const propActions=[
+ 'Identify the input and output quantities and read the axis labels, then match them to the situation.',
+ 'Divide the output by the input and explain the amount for one unit in the real-world context.',
+ 'Organize equivalent coordinate pairs in a table, then match the table to the graph.',
+ 'Read the numerical intervals on each axis and select a precise grid intersection.',
+ 'Start at the origin and explain what zero input means for the output in context.',
+ 'Find a precise non-origin point and compare its y/x ratio with the unit rate from the situation.'
+];
+for(const [std,d] of Object.entries(definitions)){
+ const E=d.engine,acts=std==='8.4A'?actions:propActions;
+ stds.push([std,d.title]);catalog[std]=E.groups.map(g=>g[1]);
+ topics[std]=E.groups.map((g,i)=>({skill:g[1].toLowerCase(),action:acts[i],teacher:acts[i]+' Ask the learner to explain how they know.'}));
+ reportShort[std]=E.groups.map(g=>g[1]);
+}
 const oldLatex=window.renderLatexText;
-window.renderLatexText=(text,prose)=>String(text??'').split(/(\\\([\s\S]*?\\\))/g).map(x=>x.startsWith('\\(')?'<span class="tex-expression">'+katex.renderToString(x.slice(2,-2),{throwOnError:false,trust:false})+'</span>':oldLatex(x,prose)).join('');
-const skillIndex=code=>E.groups.findIndex(g=>g[0]===code);
-const indices=codes=>[...new Set(codes.map(skillIndex).filter(i=>i>=0))];
+window.renderLatexText=(text,prose)=>typeof text==='string'&&(/^@(graph|table):/.test(text))?window.Proportion84.rich(text):String(text??'').split(/(\\\([\s\S]*?\\\))/g).map(x=>x.startsWith('\\(')?'<span class="tex-expression">'+katex.renderToString(x.slice(2,-2),{throwOnError:false,trust:false})+'</span>':oldLatex(x,prose)).join('');
+const skillIndex=(E,code)=>E.groups.findIndex(g=>g[0]===code);
+const indices=(E,codes)=>[...new Set(codes.map(c=>skillIndex(E,c)).filter(i=>i>=0))];
 const stimIndex=s=>s==='Complete visual'?2:s==='Partial visual'||s==='Line only'?1:s==='Numerical / symbolic'?3:0;
 if(!stim.includes('Line only'))stim.push('Line only');
-const answerText=(raw,v)=>{
+for(const t of window.Proportion84.diagnosticTemplates){if(!stim.includes(t.stimulus))stim.push(t.stimulus)}
+const displayAnswer=v=>typeof v==='string'&&v.startsWith('@graph:')?(()=>{const g=JSON.parse(v.slice(7));return g.title+' graph, slope '+Number(g.m.toFixed(4))+' and initial value '+g.b})():typeof v==='string'&&v.startsWith('@table:')?(()=>{const t=JSON.parse(v.slice(7));return 'Table: '+t.rows.map(r=>'('+r.join(', ')+')').join('; ')})():v;
+const answerText=(E,raw,v)=>{
  if(v==null)return 'Unanswered';
  if(raw.format==='graph')return Array.isArray(v)?v.map(i=>E.pointNames[i+(raw.visual.kind==='missing-select'?1:0)]+' '+E.pt(raw.graphOptions[i])).join('; '):String(v);
- if(raw.parts)return raw.parts.map((p,i)=>p.label+': '+(v[i]??'Unanswered')).join('; ');
- return Array.isArray(v)?v.join('; '):String(v);
+ if(raw.parts)return raw.parts.map((p,i)=>displayAnswer(p.label)+': '+displayAnswer(v[i]??'Unanswered')).join('; ');
+ return Array.isArray(v)?v.map(displayAnswer).join('; '):String(displayAnswer(v));
 };
-const expectedText=raw=>raw.format==='graph'?'Any two of '+answerText(raw,raw.graphValid):answerText(raw,raw.correct);
-function adapt(raw){
- let idx=skillIndex(raw.code),right={text:expectedText(raw),correct:true,errors:[],why:'',visual:''};
- let options=[right,...(raw.wrong||[]).map(w=>({text:w.value,correct:false,errors:indices(w.codes||[]),why:w.reason||'',visual:''}))];
+const expectedText=(E,raw)=>raw.format==='graph'?answerText(E,raw,raw.graphValid):answerText(E,raw,raw.correct);
+function adapt(raw,STD){
+ 
+ const E=definitions[STD].engine;let idx=skillIndex(E,raw.code),right={text:expectedText(E,raw),correct:true,errors:[],why:'',visual:''};
+ let options=[right,...(raw.wrong||[]).map(w=>({text:w.value,correct:false,errors:indices(E,w.codes||[]),why:w.reason||'',visual:''}))];
  let visual=E.graph({...raw,format:'display'},{response:[],done:true});
- return {id:raw.id,standard:STD,question:raw.question,s:raw.stimulus==='Line only'?stim.indexOf('Line only'):stimIndex(raw.stimulus),groups:[idx],format:E.formats[raw.format],options,explanation:raw.explanation,visual,slope:raw,choiceOrder:raw.format==='single'?E.shuffle([raw.correct,...raw.wrong.map(w=>w.value)]):raw.format==='multi'?E.shuffle(raw.options):[],partOrder:raw.parts?.map(p=>E.shuffle(p.options||raw.options))};
+ return {id:raw.id,standard:STD,question:raw.question,s:STD==='8.4B'?stim.indexOf(raw.stimulus):raw.stimulus==='Line only'?stim.indexOf('Line only'):stimIndex(raw.stimulus),groups:[idx],format:E.formats[raw.format],options,explanation:raw.explanation,visual,slope:raw,choiceOrder:raw.format==='single'?E.shuffle([raw.correct,...raw.wrong.map(w=>w.value)]):raw.format==='multi'?E.shuffle(raw.options):[],partOrder:raw.parts?.map(p=>E.shuffle(p.options||raw.options))};
 }
 const baseBank=makeClusterBank;
 makeClusterBank=function(std){
- if(std!==STD)return baseBank(std);
+ if(!definitions[std])return baseBank(std);const E=definitions[std].engine;
  const seed=Math.floor(Math.random()*1000000)+1;
  // The first eight families include one primary target for every misconception.
- return E.diagnosticTemplates.map(t=>adapt(E.makeDiagnostic(t,Math.floor(Math.random()*24),seed)));
+ return E.diagnosticTemplates.map(t=>adapt(E.makeDiagnostic(t,Math.floor(Math.random()*24),seed),std));
 };
 const baseUpdate=updateSelection;
 updateSelection=function(){
@@ -61,7 +74,7 @@ function slopeChoiceButton(v,j,chosen,multi){
 }
 renderQ=function(){
  const q=active.qs[idx];if(!q.slope)return oldRender();
- const raw=q.slope,v=active.slopeDraft?.[idx]??(raw.parts?raw.parts.map(()=>null):['graph','multi'].includes(raw.format)?[]:null),i=idx;
+ const STD=q.standard,E=definitions[STD].engine,raw=q.slope,v=active.slopeDraft?.[idx]??(raw.parts?raw.parts.map(()=>null):['graph','multi'].includes(raw.format)?[]:null),i=idx;
  const body=E.graph(raw,{response:v||[],done:false});
  let control='';
  if(raw.format==='single'||raw.format==='multi')control=q.choiceOrder.map((a,j)=>slopeChoiceButton(a,j,v,raw.format==='multi')).join('');
@@ -80,28 +93,29 @@ submit=function(){
   const v=active.answers[i];
   if(!q.slope){const o=q.options[v];return {q,selected:o??null,correct:!!o?.correct}}
   if(v===undefined)return {q,selected:null,correct:false};
-  const sc=E.score(q.slope,v),errors=indices(sc.signals||[]);
+  const STD=q.standard,E=definitions[STD].engine,sc=E.score(q.slope,v),errors=indices(E,sc.signals||[]);
   // Specific distractor selections are clues, not conclusions. Preserve all selected component responses.
   const reasons=(q.slope.wrong||[]).filter(w=>Array.isArray(v)?v.includes(w.value):v===w.value).map(w=>w.reason);
-  return {q,selected:{text:answerText(q.slope,v),correct:sc.correct,errors,why:sc.reason||reasons.join(' ')||(errors.length?'The response may indicate difficulty with '+errors.map(j=>catalog[STD][j].toLowerCase()).join(', ')+'.':'')},correct:!!sc.correct};
+  return {q,selected:{text:answerText(E,q.slope,v),correct:sc.correct,errors,why:sc.reason||reasons.join(' ')||(errors.length?'The response may indicate difficulty with '+errors.map(j=>catalog[STD][j].toLowerCase()).join(', ')+'.':'')},correct:!!sc.correct};
  });
  const r={time:Date.now(),total:res.length,score:res.filter(x=>x.correct).length,res};history.push(r);save();active=null;result(r);
 };
 const originalPractice=practiceSetup, originalSkill=openSkillPractice, originalHome=home;
-function slopeLink(r){
- let priority=r?recordStds(r).includes(STD)?learnerEvidence(r,STD).filter(e=>e.linked>0||e.other>0).sort((a,b)=>b.linked-a.linked).map(e=>e.code):[]:[];
- return url+(priority.length?'?priority='+priority.join(','):'');
+function slopeLink(std,r){
+ let priority=r&&recordStds(r).includes(std)?learnerEvidence(r,std).filter(e=>e.linked>0||e.other>0).sort((a,b)=>b.linked-a.linked).map(e=>e.code):[];
+ return definitions[std].url+(priority.length?'?priority='+priority.join(','):'');
 }
 practiceSetup=function(personal){
- const assessment=reportAssessment||history.at(-1),hasSlope=!personal||!assessment||recordStds(assessment).includes(STD);
- if(personal&&assessment&&recordStds(assessment).every(s=>s===STD)){location.assign(slopeLink(assessment));return}
+ const assessment=reportAssessment||history.at(-1);
+ if(personal&&assessment&&recordStds(assessment).length===1&&definitions[recordStds(assessment)[0]]){location.assign(slopeLink(recordStds(assessment)[0],assessment));return}
  originalPractice(personal);
- // 8.4A keeps its approved interactive practice controls instead of degrading them to multiple choice.
- app.querySelectorAll('input[name=concept][value^="8.4A."]').forEach(el=>el.closest('details')?.remove());
- if(hasSlope){const panel=document.createElement('section');panel.className='card';panel.innerHTML='<h3>8.4A · Slope and similar right triangles</h3><p>Practice with seven question types, graduated hints, vocabulary definitions and reassessment.</p><a class="slope-launch" href="'+esc(slopeLink(personal?assessment:null))+'">Open 8.4A practice</a>';app.prepend(panel)}
+ for(const [std,d] of Object.entries(definitions)){
+  app.querySelectorAll('input[name=concept][value^="'+std+'."]').forEach(el=>el.closest('details')?.remove());
+  if(!personal||!assessment||recordStds(assessment).includes(std)){const panel=document.createElement('section');panel.className='card';panel.innerHTML='<h3>'+std+' · '+d.title+'</h3><p>Practice with seven question types, graduated hints, vocabulary definitions and reassessment.</p><a class="slope-launch" href="'+esc(slopeLink(std,personal?assessment:null))+'">Open '+std+' practice</a>';app.prepend(panel)}
+ }
 };
-openSkillPractice=function(std,i){if(std===STD){location.assign(url+'?focus='+encodeURIComponent(codeFor(STD,i)));return}return originalSkill(std,i)};
-home=function(){originalHome();const panel=document.createElement('section');panel.className='card';panel.innerHTML='<h3>8.4A · Slope and similar right triangles</h3><p>Practice the eight misconception skills with interactive questions.</p><a class="slope-launch" href="'+url+'">Open 8.4A question bank</a>';app.insertBefore(panel,app.querySelector('footer'))};
+openSkillPractice=function(std,i){if(definitions[std]){location.assign(definitions[std].url+'?focus='+encodeURIComponent(codeFor(std,i)));return}return originalSkill(std,i)};
+home=function(){originalHome();for(const [std,d] of Object.entries(definitions)){const panel=document.createElement('section');panel.className='card';panel.innerHTML='<h3>'+std+' · '+d.title+'</h3><p>Practice the '+d.engine.groups.length+' misconception skills with interactive questions.</p><a class="slope-launch" href="'+d.url+'">Open '+std+' question bank</a>';app.insertBefore(panel,app.querySelector('footer'))}};
 const initial=new URLSearchParams(location.search);
-if(initial.get('standard')===STD){chosenStds=[STD];setup()}else if(initial.get('results')==='1'&&history.length)result(history.at(-1));else home();
+if(definitions[initial.get('standard')]){chosenStds=[initial.get('standard')];setup()}else if(initial.get('results')==='1'&&history.length)result(history.at(-1));else home();
 })();
