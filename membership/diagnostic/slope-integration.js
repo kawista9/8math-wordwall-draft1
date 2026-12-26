@@ -1,7 +1,7 @@
 /* 8.4A approved bank: shared standard selection, independent evidence, and full-format practice. */
 (function(){
 'use strict';
-const definitions={'8.4A':{engine:window.Slope84,title:'Slope and similar right triangles',url:'slope/index.html'},'8.4B':{engine:window.Proportion84,title:'Proportional relationships and slope',url:'proportional/index.html'}};
+const definitions={'8.4A':{engine:window.Slope84,title:'Slope and similar right triangles',url:'slope/index.html'},'8.4B':{engine:window.Proportion84,title:'Proportional relationships and slope',url:'proportional/index.html'},'8.4C':{engine:window.Linear84,title:'Slope, rate of change and y-intercept',url:'linear/index.html'}};
 const actions=[
  'Choose two distinct points on the same line and check that both point pairs give the same slope.',
  'Compare the slopes of the hypotenuses of differently sized right triangles on the same line.',
@@ -21,7 +21,7 @@ const propActions=[
  'Find a precise non-origin point and compare its y/x ratio with the unit rate from the situation.'
 ];
 for(const [std,d] of Object.entries(definitions)){
- const E=d.engine,acts=std==='8.4A'?actions:propActions;
+ const E=d.engine,acts=std==='8.4A'?actions:std==='8.4B'?propActions:E.groups.map(g=>g[2]);
  stds.push([std,d.title]);catalog[std]=E.groups.map(g=>g[1]);
  topics[std]=E.groups.map((g,i)=>({skill:g[1].toLowerCase(),action:acts[i],teacher:acts[i]+' Ask the learner to explain how they know.'}));
  reportShort[std]=E.groups.map(g=>g[1]);
@@ -32,7 +32,7 @@ const skillIndex=(E,code)=>E.groups.findIndex(g=>g[0]===code);
 const indices=(E,codes)=>[...new Set(codes.map(c=>skillIndex(E,c)).filter(i=>i>=0))];
 const stimIndex=s=>s==='Complete visual'?2:s==='Partial visual'||s==='Line only'?1:s==='Numerical / symbolic'?3:0;
 if(!stim.includes('Line only'))stim.push('Line only');
-for(const t of window.Proportion84.diagnosticTemplates){if(!stim.includes(t.stimulus))stim.push(t.stimulus)}
+for(const E of [window.Proportion84,window.Linear84])for(const t of E.diagnosticTemplates){if(!stim.includes(t.stimulus))stim.push(t.stimulus)}
 const displayAnswer=v=>typeof v==='string'&&v.startsWith('@graph:')?(()=>{const g=JSON.parse(v.slice(7));return g.title+' graph, slope '+Number(g.m.toFixed(4))+' and initial value '+g.b})():typeof v==='string'&&v.startsWith('@table:')?(()=>{const t=JSON.parse(v.slice(7));return 'Table: '+t.rows.map(r=>'('+r.join(', ')+')').join('; ')})():v;
 const answerText=(E,raw,v)=>{
  if(v==null)return 'Unanswered';
@@ -46,7 +46,7 @@ function adapt(raw,STD){
  const E=definitions[STD].engine;let idx=skillIndex(E,raw.code),right={text:expectedText(E,raw),correct:true,errors:[],why:'',visual:''};
  let options=[right,...(raw.wrong||[]).map(w=>({text:w.value,correct:false,errors:indices(E,w.codes||[]),why:w.reason||'',visual:''}))];
  let visual=E.graph({...raw,format:'display'},{response:[],done:true});
- return {id:raw.id,standard:STD,question:raw.question,s:STD==='8.4B'?stim.indexOf(raw.stimulus):raw.stimulus==='Line only'?stim.indexOf('Line only'):stimIndex(raw.stimulus),groups:[idx],format:E.formats[raw.format],options,explanation:raw.explanation,visual,slope:raw,choiceOrder:raw.format==='single'?E.shuffle([raw.correct,...raw.wrong.map(w=>w.value)]):raw.format==='multi'?E.shuffle(raw.options):[],partOrder:raw.parts?.map(p=>E.shuffle(p.options||raw.options))};
+ return {id:raw.id,standard:STD,question:raw.question,s:STD!=='8.4A'?stim.indexOf(raw.stimulus):raw.stimulus==='Line only'?stim.indexOf('Line only'):stimIndex(raw.stimulus),groups:[idx],tags:raw.tags||[raw.stimulus],format:E.formats[raw.format],options,explanation:raw.explanation,visual,slope:raw,choiceOrder:raw.format==='single'?E.shuffle([raw.correct,...raw.wrong.map(w=>w.value)]):raw.format==='multi'?E.shuffle(raw.options):[],partOrder:raw.parts?.map(p=>E.shuffle(p.options||raw.options))};
 }
 const baseBank=makeClusterBank;
 makeClusterBank=function(std){
@@ -80,13 +80,13 @@ renderQ=function(){
  if(raw.format==='single'||raw.format==='multi')control=q.choiceOrder.map((a,j)=>slopeChoiceButton(a,j,v,raw.format==='multi')).join('');
  else if(raw.parts)control=raw.parts.map((p,j)=>'<div><p><strong>'+math(p.label)+'</strong></p><details><summary class="choice">'+(v[j]==null?'Choose a response':math(v[j]))+'</summary>'+q.partOrder[j].map((o,k)=>'<button class="choice" data-slope-part="'+j+'" data-slope-opt="'+k+'">'+math(o)+'</button>').join('')+'</details></div>').join('');
  else if(raw.format==='entry')control='<label for="slopeEntry">Your answer</label><input id="slopeEntry" style="display:block;width:100%;padding:12px;border:1px solid #aebed0;border-radius:9px" type="text" autocomplete="off" placeholder="Integer or fraction, e.g. -2/3" value="'+esc(v??'')+'">';
- app.innerHTML='<div class="card"><div class="row between"><span class="badge">'+STD+' · '+q.format+'</span><span class="tag">Question '+(i+1)+' of '+active.qs.length+'</span></div><div class="progress"><b style="width:'+Object.keys(active.answers).length/active.qs.length*100+'%"></b></div><h2 style="margin-top:18px">'+math(q.question)+'</h2>'+body+control+'<details><summary>Scratch space</summary><canvas id="board" width="800" height="240" aria-label="Blank drawing space"></canvas><button onclick="clearScratch()">Clear drawing</button><textarea id="notes" placeholder="Optional scratch notes" oninput="active.notes[idx]=this.value">'+esc(active.notes[i]||'')+'</textarea></details><details><summary>Calculator</summary><input id="slopeCalc" style="width:100%;padding:12px" placeholder="(3-(-1))/(5-(-1))"><button id="slopeCalculate">Calculate</button> <output id="slopeCalcResult"></output></details><div class="row"><button onclick="go(-1)" '+(i===0?'disabled':'')+'>Previous</button><button onclick="flag()">'+(active.flags[i]?'Remove flag':'Flag for review')+'</button><button class="primary" onclick="go(1)">'+(i===active.qs.length-1?'Review answers':'Next / skip')+'</button></div></div><div class="card"><div class="row between"><h3>Question review</h3><span>'+Object.keys(active.answers).length+' of '+active.qs.length+' answered</span></div><div class="navgrid">'+active.qs.map((_,j)=>'<button class="'+(active.answers[j]!==undefined?'answered ':'')+(j===i?'current ':'')+(active.flags[j]?'flagged':'')+'" onclick="jump('+j+')">'+(j+1)+'</button>').join('')+'</div><button onclick="review()">Review &amp; submit</button></div>'+footer;
+ app.innerHTML='<div class="card"><div class="row between"><span class="badge">'+STD+' · '+q.format+'</span><span class="tag">Question '+(i+1)+' of '+active.qs.length+'</span></div><div class="progress"><b style="width:'+Object.keys(active.answers).length/active.qs.length*100+'%"></b></div><h2 style="margin-top:18px">'+math(q.question)+'</h2>'+body+control+'<details><summary>Scratch space</summary><canvas id="board" width="800" height="240" aria-label="Blank drawing space"></canvas><button onclick="clearScratch()">Clear drawing</button><textarea id="notes" placeholder="Optional scratch notes" oninput="active.notes[idx]=this.value">'+esc(active.notes[i]||'')+'</textarea></details>'+(STD==='8.4C'?'':'<details><summary>Calculator</summary><input id="slopeCalc" style="width:100%;padding:12px" placeholder="(3-(-1))/(5-(-1))"><button id="slopeCalculate">Calculate</button> <output id="slopeCalcResult"></output></details>')+'<div class="row"><button onclick="go(-1)" '+(i===0?'disabled':'')+'>Previous</button><button onclick="flag()">'+(active.flags[i]?'Remove flag':'Flag for review')+'</button><button class="primary" onclick="go(1)">'+(i===active.qs.length-1?'Review answers':'Next / skip')+'</button></div></div><div class="card"><div class="row between"><h3>Question review</h3><span>'+Object.keys(active.answers).length+' of '+active.qs.length+' answered</span></div><div class="navgrid">'+active.qs.map((_,j)=>'<button class="'+(active.answers[j]!==undefined?'answered ':'')+(j===i?'current ':'')+(active.flags[j]?'flagged':'')+'" onclick="jump('+j+')">'+(j+1)+'</button>').join('')+'</div><button onclick="review()">Review &amp; submit</button></div>'+footer;
  initCanvas();
  app.querySelectorAll('[data-slope-choice]').forEach(b=>b.onclick=()=>{const val=q.choiceOrder[+b.dataset.slopeChoice];write(raw.format==='multi'?(v.includes(val)?v.filter(z=>z!==val):[...v,val]):val);renderQ()});
  app.querySelectorAll('[data-slope-part]').forEach(b=>b.onclick=()=>{const a=[...v];a[+b.dataset.slopePart]=q.partOrder[+b.dataset.slopePart][+b.dataset.slopeOpt];write(a);renderQ()});
  app.querySelectorAll('[data-point],[data-graph]').forEach(b=>{const toggle=()=>{const j=+(b.dataset.point??b.dataset.graph);write(v.includes(j)?v.filter(z=>z!==j):v.length<raw.graphCount?[...v,j]:v);renderQ()};b.onclick=toggle;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}}});
  const entry=document.querySelector('#slopeEntry');if(entry)entry.oninput=()=>write(entry.value);
- document.querySelector('#slopeCalculate').onclick=()=>{try{document.querySelector('#slopeCalcResult').textContent=String(E.calculate(document.querySelector('#slopeCalc').value))}catch{document.querySelector('#slopeCalcResult').textContent='Enter a valid arithmetic expression.'}};
+ if(STD!=='8.4C')document.querySelector('#slopeCalculate').onclick=()=>{try{document.querySelector('#slopeCalcResult').textContent=String(E.calculate(document.querySelector('#slopeCalc').value))}catch{document.querySelector('#slopeCalcResult').textContent='Enter a valid arithmetic expression.'}};
 };
 submit=function(){
  const res=active.qs.map((q,i)=>{
