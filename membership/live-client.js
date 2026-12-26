@@ -3,6 +3,65 @@
  let currentVideo='',api,apiUpload,owner=false,checkout=null,payBooking,selectedReplay=null,lastPublic=null,replaySignature='',liveExpiry=null;
  const questionImageUrls=new Map();
  const dashboard=location.pathname==='/dashboard';
+ function initEscapeRoomRegistrations(){
+  const total=el('escape-registration-total'),today=el('escape-registration-today'),status=el('escape-registration-status'),refresh=el('escape-registration-refresh'),exportButton=el('escape-registration-export'),search=el('escape-registration-search'),list=el('escape-registration-list'),archiveBox=el('escape-registration-archive'),archiveHeading=el('escape-registration-archive-heading');
+  if(!total||!today||!status||!refresh||!exportButton||!search||!list||!archiveBox||!archiveHeading)return;
+  let current=[],archive=[],loading=false,hasCurrent=false,hasArchive=false;
+  const normalize=email=>String(email||'').trim().toLowerCase();
+  const dateFormat=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',dateStyle:'medium',timeStyle:'short'});
+  const dayFormat=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'});
+  const dateOf=value=>{const n=Number(value);return Number.isFinite(n)&&n>0?new Date(n):null;};
+  const displayDate=value=>{const date=dateOf(value);return date?dateFormat.format(date)+' CT':'Not recorded';};
+  const rowValue=p=>[p.name||'Not provided',p.email||'Not provided',displayDate(p.last_joined_at)];
+  function table(target,rows,empty){
+   target.replaceChildren();
+   if(!rows.length){const p=document.createElement('p');p.textContent=empty;target.append(p);return;}
+   const t=document.createElement('table'),head=document.createElement('thead'),h=document.createElement('tr'),body=document.createElement('tbody');
+   for(const label of ['Name','Email address','Last registered (Central)']){const cell=document.createElement('th');cell.scope='col';cell.textContent=label;h.append(cell);}
+   head.append(h);t.append(head);
+   for(const person of rows){const tr=document.createElement('tr');for(const val of rowValue(person)){const td=document.createElement('td');td.textContent=val;tr.append(td);}body.append(tr);}
+   t.append(body);target.append(t);
+  }
+  function render(){
+   const query=search.value.trim().toLowerCase();
+   const matches=current.filter(p=>!query||[p.name,p.email].some(v=>String(v||'').toLowerCase().includes(query)));
+   table(list,matches,hasCurrent?(query?'No registrations match your search.':'No one is registered in the current room yet.'):'The current registration roster is unavailable. Select Refresh registrations to try again.');
+   exportButton.disabled=!hasCurrent||!current.length||loading;
+   search.disabled=!hasCurrent;
+   const keys=new Set(current.map(p=>normalize(p.email)));
+   const other=archive.filter(p=>!keys.has(normalize(p.email)));
+   archiveHeading.textContent=hasArchive&&hasCurrent?'Registration archive ('+other.length+')':'Registration archive';
+   table(archiveBox,hasArchive&&hasCurrent?other:[],!hasArchive?'Archive temporarily unavailable.':!hasCurrent?'The current room must load before archived records can be separated.':'No additional archived registrations.');
+   total.textContent=hasCurrent?String(current.length):'—';
+   const allDatesKnown=current.every(p=>dateOf(p.last_joined_at));
+   const day=dayFormat.format(new Date());
+   today.textContent=hasCurrent&&hasArchive&&allDatesKnown?String(current.filter(p=>dayFormat.format(dateOf(p.last_joined_at))===day).length):hasCurrent&&!current.length?'0':'—';
+  }
+  async function load(){
+   if(loading)return;
+   loading=true;refresh.disabled=true;exportButton.disabled=true;status.textContent='Refreshing registrations…';
+   try{
+    const [room,contacts]=await Promise.allSettled([api('/escape-room/api',{action:'state',view:'host'}),api('/api/dashboard/newsletter-contacts')]);
+    hasCurrent=room.status==='fulfilled'&&Array.isArray(room.value.players);
+    hasArchive=contacts.status==='fulfilled'&&Array.isArray(contacts.value.live);
+    archive=hasArchive?contacts.value.live:[];
+    const byEmail=new Map(archive.map(p=>[normalize(p.email),p]));
+    current=hasCurrent?room.value.players.map(p=>({name:p.name,email:p.email,last_joined_at:byEmail.get(normalize(p.email))?.last_joined_at})).sort((a,b)=>(Number(b.last_joined_at)||0)-(Number(a.last_joined_at)||0)):[];
+    status.textContent=!hasCurrent?'The current room could not be loaded. No current count is shown. Please refresh.':!hasArchive?'Current roster loaded. Registration dates and archive are temporarily unavailable.':'Updated '+dateFormat.format(new Date())+' CT.';
+   }catch{hasCurrent=false;hasArchive=false;current=[];archive=[];status.textContent='Registrations could not be loaded. Please refresh.';}
+   finally{loading=false;refresh.disabled=false;render();}
+  }
+  search.addEventListener('input',render);refresh.addEventListener('click',load);
+  exportButton.addEventListener('click',()=>{
+   if(!hasCurrent||!current.length)return;
+   const cell=value=>{let s=String(value??'');if(/^[=+\-@\t\r\n]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
+   const csv=[['Name','Email address','Last registered (Central)'],...current.map(rowValue)].map(row=>row.map(cell).join(',')).join('\r\n');
+   const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
+   const link=document.createElement('a');link.href=url;link.download='escape-room-registrations.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  load();setInterval(()=>{if(document.visibilityState==='visible')load();},60000);
+ }
+
  function trafficElement(tag, label) {
   const element=document.createElement(tag);
   element.textContent=label;
@@ -212,7 +271,7 @@
   apiUpload=async(kind,body,file)=>{const token=await clerk.session.getToken(),form=new FormData();form.append('kind',kind);form.append('body',body);if(file)form.append('image',file);const r=await fetch('/api/live/question',{method:'POST',headers:{Authorization:'Bearer '+token},body:form});const data=await r.json();if(!r.ok)throw Error(data.error||'Please try again.');return data;};
   await api('/api/status');
   await liveStatus();
-  if(dashboard){if(!owner){location.replace('/account');return;}clerk.mountUserButton(el('dashboard-user'));await dashboardStatus();loadPreviewRecords().catch(()=>{el('preview-email-list').textContent='Preview records could not be loaded.';el('preview-survey-results').textContent='Survey insights could not be loaded.';});loadTraffic().catch(()=>{el('traffic-status').textContent='Visitor traffic is temporarily unavailable.';});}
+  if(dashboard){if(!owner){location.replace('/account');return;}clerk.mountUserButton(el('dashboard-user'));initEscapeRoomRegistrations();await dashboardStatus();loadPreviewRecords().catch(()=>{el('preview-email-list').textContent='Preview records could not be loaded.';el('preview-survey-results').textContent='Survey insights could not be loaded.';});loadTraffic().catch(()=>{el('traffic-status').textContent='Visitor traffic is temporarily unavailable.';});}
   if(owner){
    el('preview-live').onclick=()=>{window.dispatchEvent(new Event('wordwall:preview-live'));show('Preview shown for 30 seconds in this browser only. Learners will not see a live indicator unless YouTube confirms a live broadcast.');};
    el('complimentary-ongoing').onchange=()=>{el('complimentary-until').disabled=el('complimentary-ongoing').checked;el('complimentary-until').required=!el('complimentary-ongoing').checked;};
