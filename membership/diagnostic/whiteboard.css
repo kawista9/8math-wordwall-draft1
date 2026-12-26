@@ -1,0 +1,10 @@
+.math-whiteboard{margin:20px 0;padding:0;color:#172c47}
+.math-whiteboard .wb-heading{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.math-whiteboard .wb-heading strong{font-size:1.05rem}
+.math-whiteboard .wb-heading span{font-size:.9rem;color:#526579}
+.math-whiteboard .wb-tools{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 9px}
+.math-whiteboard .wb-tools button{border:1px solid #aebdcd;background:#fff;color:#172c47;padding:8px 12px;border-radius:8px;font-size:.9rem;font-weight:650;min-height:42px;min-width:0;flex:0 0 auto}
+.math-whiteboard .wb-tools button[aria-pressed="true"]{background:#162d48;color:#fff;border-color:#162d48}
+.math-whiteboard .wb-tools button:disabled{opacity:.45;cursor:default}
+.math-whiteboard .wb-canvas{display:block;background:#fff;border:1px solid #b6c4d3;border-radius:9px;width:100%;height:340px;max-height:none;touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;cursor:crosshair;box-sizing:border-box}
+@media(max-width:440px){.math-whiteboard .wb-tools{gap:5px}.math-whiteboard .wb-tools button{padding:7px 10px}}
