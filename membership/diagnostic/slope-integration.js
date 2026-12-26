@@ -1,7 +1,7 @@
 /* 8.4A approved bank: shared standard selection, independent evidence, and full-format practice. */
 (function(){
 'use strict';
-const definitions={'8.4A':{engine:window.Slope84,title:'Slope and similar right triangles',url:'slope/index.html'},'8.4B':{engine:window.Proportion84,title:'Proportional relationships and slope',url:'proportional/index.html'},'8.4C':{engine:window.Linear84,title:'Slope, rate of change and y-intercept',url:'linear/index.html'},'8.5A':{engine:window.Model85,title:'Proportional relationships',url:'proportional-model/index.html'},'8.5B':{engine:window.NonProp85,title:'Non-proportional relationships',url:'nonproportional-model/index.html'},'8.5C':{engine:window.Scatter85C,title:'Linear and nonlinear relationships',url:'scatterplots/c/index.html'},'8.5D':{engine:window.Scatter85D,title:'Scatterplots and predictions',url:'scatterplots/d/index.html'}};
+const definitions={'8.4A':{engine:window.Slope84,title:'Slope and similar right triangles',url:'slope/index.html'},'8.4B':{engine:window.Proportion84,title:'Proportional relationships and slope',url:'proportional/index.html'},'8.4C':{engine:window.Linear84,title:'Slope, rate of change and y-intercept',url:'linear/index.html'},'8.5A':{engine:window.Model85,title:'Proportional relationships',url:'proportional-model/index.html'},'8.5B':{engine:window.NonProp85,title:'Non-proportional relationships',url:'nonproportional-model/index.html'},'8.5C':{engine:window.Scatter85C,title:'Linear and nonlinear relationships',url:'scatterplots/c/index.html'},'8.5D':{engine:window.Scatter85D,title:'Scatterplots and predictions',url:'scatterplots/d/index.html'},'8.5E':{engine:window.Direct85,title:'Direct variation',url:'direct-variation/index.html'}};
 const isScatter=s=>s==='8.5C'||s==='8.5D';
 const actions=[
  'Choose two distinct points on the same line and check that both point pairs give the same slope.',
@@ -33,7 +33,7 @@ const skillIndex=(E,code)=>E.groups.findIndex(g=>g[0]===code);
 const indices=(E,codes)=>[...new Set(codes.map(c=>skillIndex(E,c)).filter(i=>i>=0))];
 const stimIndex=s=>s==='Complete visual'?2:s==='Partial visual'||s==='Line only'?1:s==='Numerical / symbolic'?3:0;
 if(!stim.includes('Line only'))stim.push('Line only');
-for(const E of [window.Proportion84,window.Linear84,window.Model85,window.NonProp85,window.Scatter85C,window.Scatter85D])for(const t of E.diagnosticTemplates){if(!stim.includes(t.stimulus))stim.push(t.stimulus)}
+for(const E of [window.Proportion84,window.Linear84,window.Model85,window.NonProp85,window.Scatter85C,window.Scatter85D,window.Direct85])for(const t of E.diagnosticTemplates){if(!stim.includes(t.stimulus))stim.push(t.stimulus)}
 const displayAnswer=v=>typeof v==='string'&&v.startsWith('@graph:')?(()=>{const g=JSON.parse(v.slice(7));return g.title+' graph, slope '+Number(g.m.toFixed(4))+' and initial value '+g.b})():typeof v==='string'&&v.startsWith('@table:')?(()=>{const t=JSON.parse(v.slice(7));return 'Table: '+t.rows.map(r=>'('+r.join(', ')+')').join('; ')})():v;
 const answerText=(E,raw,v)=>{
  if(v==null)return 'Unanswered';
@@ -55,7 +55,7 @@ makeClusterBank=function(std){
  if(!definitions[std])return baseBank(std);const E=definitions[std].engine;
  const seed=Math.floor(Math.random()*1000000)+1;
  // The first eight families include one primary target for every misconception.
- const templates=["8.5A","8.5B","8.5C","8.5D"].includes(std)?[...E.groups.map(g=>E.diagnosticTemplates.find(t=>t.code===g[0])),...E.diagnosticTemplates.filter(t=>E.groups.every(g=>E.diagnosticTemplates.find(x=>x.code===g[0])!==t))]:E.diagnosticTemplates;
+ const templates=["8.5A","8.5B","8.5C","8.5D","8.5E"].includes(std)?[...E.groups.map(g=>E.diagnosticTemplates.find(t=>t.code===g[0])),...E.diagnosticTemplates.filter(t=>E.groups.every(g=>E.diagnosticTemplates.find(x=>x.code===g[0])!==t))]:E.diagnosticTemplates;
  return templates.map(t=>adapt(E.makeDiagnostic(t,Math.floor(Math.random()*24),seed),std));
 };
 const baseUpdate=updateSelection;
@@ -79,14 +79,14 @@ renderQ=function(){
  const q=active.qs[idx];if(!q.slope)return oldRender();
  const STD=q.standard,E=definitions[STD].engine,raw=q.slope,v=active.slopeDraft?.[idx]??(raw.parts?raw.parts.map(()=>null):['graph','multi'].includes(raw.format)?[]:null),i=idx;
  const plotState=isScatter(STD)?((active.scatterInk??={})[i]??={done:false}):null;
- const body=E.graph(raw,plotState||{response:v||[],done:false}),renderValue=STD==='8.5B'||isScatter(STD)?E.rich:math;
+ const body=E.graph(raw,plotState||{response:v||[],done:false}),renderValue=STD==='8.5B'||STD==='8.5E'||isScatter(STD)?E.rich:math;
  let control='';
  if(raw.format==='single'||raw.format==='multi')control=q.choiceOrder.map((a,j)=>slopeChoiceButton(a,j,v,raw.format==='multi',renderValue)).join('');
  else if(raw.predictionTable){const choices=j=>'<div class="prediction-choices">'+q.partOrder[j].map((o,k)=>'<button class="choice" draggable="true" data-slope-part="'+j+'" data-slope-opt="'+k+'">'+renderValue(o)+'</button>').join('')+'</div>';control='<p class="muted">Drag an estimate into its blank or tap an answer.</p><div class="dataTable"><table><thead><tr><th>'+esc(raw.tableLabels[0])+'</th><th>'+esc(raw.tableLabels[1])+'</th></tr></thead><tbody><tr><td data-pred-drop="0"><b>'+esc(v[0]??'Choose estimate')+'</b>'+choices(0)+'</td><td>'+esc(raw.givenY)+'</td></tr><tr><td>'+esc(raw.givenX)+'</td><td data-pred-drop="1"><b>'+esc(v[1]??'Choose estimate')+'</b>'+choices(1)+'</td></tr></tbody></table></div>';}
  else if(raw.tableBuild)control='<div class="dataTable"><table><thead><tr><th>'+esc(raw.tableLabels[0])+'</th><th>'+esc(raw.tableLabels[1])+'</th></tr></thead><tbody>'+raw.parts.map((p,j)=>'<tr><td>'+esc(String(raw.tableBuild[j]))+'</td><td><details><summary class="choice">'+(v[j]==null?'Choose output':renderValue(v[j]))+'</summary>'+q.partOrder[j].map((o,k)=>'<button class="choice" data-slope-part="'+j+'" data-slope-opt="'+k+'">'+renderValue(o)+'</button>').join('')+'</details></td></tr>').join('')+'</tbody></table></div>';
  else if(raw.parts)control=raw.parts.map((p,j)=>'<div><p><strong>'+math(p.label)+'</strong></p><details><summary class="choice">'+(v[j]==null?'Choose a response':math(v[j]))+'</summary>'+q.partOrder[j].map((o,k)=>'<button class="choice" data-slope-part="'+j+'" data-slope-opt="'+k+'">'+math(o)+'</button>').join('')+'</details></div>').join('');
  else if(raw.format==='entry')control='<label for="slopeEntry">Your answer</label><input id="slopeEntry" style="display:block;width:100%;padding:12px;border:1px solid #aebed0;border-radius:9px" type="text" autocomplete="off" placeholder="Integer or fraction, e.g. -2/3" value="'+esc(v??'')+'">';
- app.innerHTML='<div class="card"><div class="row between"><span class="badge">'+STD+' · '+q.format+'</span><span class="tag">Question '+(i+1)+' of '+active.qs.length+'</span></div><div class="progress"><b style="width:'+Object.keys(active.answers).length/active.qs.length*100+'%"></b></div><h2 style="margin-top:18px">'+math(q.question)+'</h2>'+body+ScratchWhiteboard.html()+control+(['8.4C','8.5A','8.5B','8.5C','8.5D'].includes(STD)?'':'<details><summary>Calculator</summary><input id="slopeCalc" style="width:100%;padding:12px" placeholder="(3-(-1))/(5-(-1))"><button id="slopeCalculate">Calculate</button> <output id="slopeCalcResult"></output></details>')+'<div class="row"><button onclick="go(-1)" '+(i===0?'disabled':'')+'>Previous</button><button onclick="flag()">'+(active.flags[i]?'Remove flag':'Flag for review')+'</button><button class="primary" onclick="go(1)">'+(i===active.qs.length-1?'Review answers':'Next / skip')+'</button></div></div><div class="card"><div class="row between"><h3>Question review</h3><span>'+Object.keys(active.answers).length+' of '+active.qs.length+' answered</span></div><div class="navgrid">'+active.qs.map((_,j)=>'<button class="'+(active.answers[j]!==undefined?'answered ':'')+(j===i?'current ':'')+(active.flags[j]?'flagged':'')+'" onclick="jump('+j+')">'+(j+1)+'</button>').join('')+'</div><button onclick="review()">Review &amp; submit</button></div>'+footer;
+ app.innerHTML='<div class="card"><div class="row between"><span class="badge">'+STD+' · '+q.format+'</span><span class="tag">Question '+(i+1)+' of '+active.qs.length+'</span></div><div class="progress"><b style="width:'+Object.keys(active.answers).length/active.qs.length*100+'%"></b></div><h2 style="margin-top:18px">'+math(q.question)+'</h2>'+body+ScratchWhiteboard.html()+control+(['8.4C','8.5A','8.5B','8.5C','8.5D','8.5E'].includes(STD)?'':'<details><summary>Calculator</summary><input id="slopeCalc" style="width:100%;padding:12px" placeholder="(3-(-1))/(5-(-1))"><button id="slopeCalculate">Calculate</button> <output id="slopeCalcResult"></output></details>')+'<div class="row"><button onclick="go(-1)" '+(i===0?'disabled':'')+'>Previous</button><button onclick="flag()">'+(active.flags[i]?'Remove flag':'Flag for review')+'</button><button class="primary" onclick="go(1)">'+(i===active.qs.length-1?'Review answers':'Next / skip')+'</button></div></div><div class="card"><div class="row between"><h3>Question review</h3><span>'+Object.keys(active.answers).length+' of '+active.qs.length+' answered</span></div><div class="navgrid">'+active.qs.map((_,j)=>'<button class="'+(active.answers[j]!==undefined?'answered ':'')+(j===i?'current ':'')+(active.flags[j]?'flagged':'')+'" onclick="jump('+j+')">'+(j+1)+'</button>').join('')+'</div><button onclick="review()">Review &amp; submit</button></div>'+footer;
  initCanvas();
  if(plotState)E.mountInk(plotState,app);
  if(raw.predictionTable){app.querySelectorAll('[data-slope-part]').forEach(b=>b.ondragstart=e=>e.dataTransfer.setData('text/plain',q.partOrder[+b.dataset.slopePart][+b.dataset.slopeOpt]));app.querySelectorAll('[data-pred-drop]').forEach(b=>{b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();let j=+b.dataset.predDrop,o=e.dataTransfer.getData('text/plain');if(!raw.parts[j].options.includes(o))return;let a=[...v];a[j]=o;write(a);renderQ()}})}
@@ -101,7 +101,7 @@ renderQ=function(){
   document.querySelector('#addPlot').onclick=()=>toggle(+document.querySelector('#plotX').value,+document.querySelector('#plotY').value);
  }
  const entry=document.querySelector('#slopeEntry');if(entry)entry.oninput=()=>write(entry.value);
- if(!['8.4C','8.5A','8.5B','8.5C','8.5D'].includes(STD))document.querySelector('#slopeCalculate').onclick=()=>{try{document.querySelector('#slopeCalcResult').textContent=String(E.calculate(document.querySelector('#slopeCalc').value))}catch{document.querySelector('#slopeCalcResult').textContent='Enter a valid arithmetic expression.'}};
+ if(!['8.4C','8.5A','8.5B','8.5C','8.5D','8.5E'].includes(STD))document.querySelector('#slopeCalculate').onclick=()=>{try{document.querySelector('#slopeCalcResult').textContent=String(E.calculate(document.querySelector('#slopeCalc').value))}catch{document.querySelector('#slopeCalcResult').textContent='Enter a valid arithmetic expression.'}};
 };
 submit=function(){
  const res=active.qs.map((q,i)=>{
@@ -126,7 +126,7 @@ practiceSetup=function(personal){
  originalPractice(personal);
  for(const [std,d] of Object.entries(definitions)){
   app.querySelectorAll('input[name=concept][value^="'+std+'."]').forEach(el=>el.closest('details')?.remove());
-  if(!personal||!assessment||recordStds(assessment).includes(std)){const panel=document.createElement('section');panel.className='card';panel.innerHTML='<h3>'+std+' · '+d.title+'</h3><p>Practice with seven question types, graduated hints, vocabulary definitions and reassessment.</p><a class="slope-launch" href="'+esc(slopeLink(std,personal?assessment:null))+'">Open '+std+' practice</a>';app.prepend(panel)}
+  if(!personal||!assessment||recordStds(assessment).includes(std)){const panel=document.createElement('section');panel.className='card';panel.innerHTML='<h3>'+std+' · '+d.title+'</h3><p>Practice with multiple question types, graduated hints, vocabulary definitions and reassessment.</p><a class="slope-launch" href="'+esc(slopeLink(std,personal?assessment:null))+'">Open '+std+' practice</a>';app.prepend(panel)}
  }
 };
 openSkillPractice=function(std,i){if(definitions[std]){location.assign(definitions[std].url+'?focus='+encodeURIComponent(codeFor(std,i)));return}return originalSkill(std,i)};
