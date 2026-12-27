@@ -21,3 +21,5 @@
 
 
 .matchGrid{width:100%;margin:12px 0}.matchGrid table{width:100%;border-collapse:collapse;table-layout:fixed}.matchGrid th,.matchGrid td{padding:9px 5px;border:1px solid #b9c9d7;text-align:center;overflow-wrap:anywhere}.matchGrid th{font-size:.83rem;background:#edf3f8}.matchGrid td:first-child,.matchGrid th:first-child{text-align:left;width:48%;font-size:.95rem}.matchGrid th:not(:first-child){width:26%}.matchGrid .gridSelect{padding:7px 9px;min-width:38px;font-size:1.15rem;border-radius:6px}.matchGrid .gridSelect.selected{background:#deebf9;border-color:#235787;color:#15385d;font-weight:700}
+
+.equationSlots{align-items:center;flex-wrap:wrap;gap:.5rem}.equationSlot{min-width:100px;max-width:100%;flex:1}.equationSlot summary{cursor:pointer}.equationSlot .choice{margin:5px 0}
