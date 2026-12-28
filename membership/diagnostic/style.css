@@ -30,3 +30,6 @@
 
 /* 8.8D angle diagrams */
 .angleDiagram{display:block;width:100%;height:auto;max-height:340px;margin:12px auto 18px;background:#f7fafc;border-radius:10px;padding:12px;box-sizing:border-box}.angleDiagram text{font-family:system-ui,sans-serif}
+
+/* 8.9A systems of linear equations */
+.lineLegend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:3px 0 14px;font-size:0.9rem;font-weight:700}.lineLegend span{display:flex;align-items:center;gap:7px}.lineLegend i{height:0;width:25px;border-top:3px solid #152b48}.lineLegend i.dashed{border-top:3px dashed #2676a7}.proportionGraph{display:block;width:100%;max-width:620px;margin:12px auto}
