@@ -39,3 +39,5 @@
 .dilationPlot{background:#f8fafb;border-radius:12px;max-width:540px;margin:0 auto;border:1px solid #d9e1e8}.dilationDiagram{display:block;width:100%;height:auto}.dilationLegend{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;font-size:.92rem;margin:8px 0;color:#18314b}.dilationLegend span{display:inline-flex;align-items:center;gap:6px}.dilationLegend i{width:22px;border-top:3px solid #153451;display:inline-block}.dilationLegend i.dashed{border-top:3px dashed #126a9f}.stats strong{white-space:nowrap}
 
 .eq83c input{min-width:100px;max-width:150px;flex:1;padding:12px;border:1px solid #aebed0;border-radius:9px}#plotGrid{cursor:crosshair;touch-action:manipulation}#plotGrid:focus{outline:2px solid #caa13b}.dataTable table{width:100%;border-collapse:collapse}.dataTable td,.dataTable th{border:1px solid #a6b8c9;padding:12px;text-align:center}.dataTable th{background:#e7edf2}
+
+.transformationDiagram{display:block;width:100%;max-width:420px;height:auto;margin:12px auto}
