@@ -1,0 +1,28 @@
+.question-annotation{position:sticky;top:0;z-index:12;margin:12px 0;color:#172c47;background:white;border:1px solid #d3dce5;border-radius:10px;padding:9px;box-shadow:0 2px 5px #14283b0b}
+.question-annotation .wb-heading{display:flex;align-items:center;flex-wrap:wrap;gap:7px 12px}
+.question-annotation .wb-status{font-size:.82rem;color:#526579;flex:1 1 190px;line-height:1.3}
+.question-annotation .wb-tray[hidden]{display:none!important}
+.question-annotation .wb-tools,.question-annotation .wb-colors{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}
+.question-annotation button{border:1px solid #aebdcd;background:#fff;color:#172c47;padding:7px 9px;border-radius:7px;font-size:.83rem;font-weight:650;min-height:39px;min-width:0;flex:0 0 auto}
+.question-annotation button[aria-pressed="true"]{background:#162d48;color:#fff;border-color:#162d48}
+.question-annotation button:disabled{opacity:.45;cursor:default}
+.question-annotation .wb-color{display:block;width:37px;height:37px;min-height:37px;padding:0;background:var(--ink)!important;border:2px solid #fff;box-shadow:0 0 0 1px #8293a6;border-radius:50%}
+.question-annotation .wb-color[aria-pressed="true"]{box-shadow:0 0 0 3px #182f4b}
+.question-annotation .wb-colors span{font-size:.8rem;font-weight:650;margin-right:4px}
+.wb-surface{position:relative;isolation:isolate;display:flow-root}
+.wb-surface .wb-canvas{display:block;position:absolute;inset:0;width:100%;height:100%;background:transparent;pointer-events:none;z-index:10;user-select:none;-webkit-user-select:none;border:0;border-radius:0}
+.wb-surface.wb-active .wb-canvas{pointer-events:auto;touch-action:none;cursor:crosshair}
+.blank-coordinate-plane{margin:12px 0;text-align:center}
+.blank-coordinate-plane svg{max-width:460px;width:100%;height:auto;display:block;margin:auto}
+.blank-coordinate-plane .muted{margin:0;font-size:.85rem}
+@media(max-width:440px){.question-annotation{padding:7px}.question-annotation .wb-tools{gap:4px}.question-annotation button{padding:6px 8px;font-size:.8rem}.question-annotation .wb-color{width:33px;height:33px;min-height:33px}}
+
+/* Scope annotation toolbar styles so older diagnostic scratch pads are unaffected. */
+.question-annotation{position:sticky;top:0}
+.matchGrid.ruleMatch{overflow-x:auto}
+.matchGrid.ruleMatch table{table-layout:auto}
+.matchGrid.ruleMatch td:first-child,.matchGrid.ruleMatch th:first-child{width:auto;text-align:center}
+.matchGrid.ruleMatch th:not(:first-child){width:auto;white-space:nowrap}
+.ruleMatch .stacked-rule{display:inline-flex;flex-direction:column;gap:4px;align-items:center;white-space:nowrap;overflow-wrap:normal}
+.ruleMatch .rule-line,.ruleMatch .rule-line .math{display:block;white-space:nowrap;overflow-wrap:normal;max-width:none}
+@media(max-width:520px){.ruleMatch th,.ruleMatch td{padding:5px 3px}.ruleMatch th{font-size:clamp(.75rem,3vw,.9rem)}.ruleMatch .gridSelect{min-width:38px;padding:6px}}
