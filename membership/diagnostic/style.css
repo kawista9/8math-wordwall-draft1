@@ -41,3 +41,6 @@
 .eq83c input{min-width:100px;max-width:150px;flex:1;padding:12px;border:1px solid #aebed0;border-radius:9px}#plotGrid{cursor:crosshair;touch-action:manipulation}#plotGrid:focus{outline:2px solid #caa13b}.dataTable table{width:100%;border-collapse:collapse}.dataTable td,.dataTable th{border:1px solid #a6b8c9;padding:12px;text-align:center}.dataTable th{background:#e7edf2}
 
 .transformationDiagram{display:block;width:100%;max-width:420px;height:auto;margin:12px auto}
+
+/* 8.10D geometric stimuli */
+.shape-pair{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.shape-pair figure{flex:1 1 180px;max-width:330px;margin:0;padding:10px;background:#f6f9fb;border:1px solid #d5dfe7;border-radius:10px;text-align:center}.shape-pair figcaption{font-weight:700}.measurement-diagram{width:100%;height:auto;display:block}.measurement-diagram text{font-size:14px;fill:#18334f;font-weight:600}.center{text-align:center}
